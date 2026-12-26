@@ -98,5 +98,13 @@ describe('Security, Privacy & Legal Static Compliance', () => {
       assert.ok(i18n.MESSAGES.ja[key] !== undefined, `Missing JA i18n key: ${key}`);
       assert.ok(i18n.MESSAGES.en[key] !== undefined, `Missing EN i18n key: ${key}`);
     }
+
+    // Verify SEO / OGP assets and zero katakana brand typo
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'robots.txt')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'sitemap.xml')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
+    assert.ok(html.includes('property="og:image"'));
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+    assert.equal(html.includes('セルクローク'), false);
   });
 });
