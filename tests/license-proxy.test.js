@@ -21,6 +21,7 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
   it('fails closed when ALLOWED_BENEFIT_IDS is unconfigured placeholder', async () => {
     const mgr = License.createLicenseManager({
       storage: createMockStorage(),
+      config: { ALLOWED_BENEFIT_IDS: ['REPLACE_WITH_MASKSHEET_POLAR_BENEFIT_UUID'] },
       fetchImpl: async () => {
         throw new Error('Should not call fetch when unconfigured');
       },

@@ -21,10 +21,9 @@
     API_BASE: '/api/license',
     ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',
     // Strictly lock activation to MaskSheet-only Polar License Key Benefit UUID(s).
-    // Fail-closed until replaced with real Polar Benefit UUID(s).
-    ALLOWED_BENEFIT_IDS: ['REPLACE_WITH_MASKSHEET_POLAR_BENEFIT_UUID'],
-    CHECKOUT_URL_MONTHLY: 'https://polar.sh/',
-    CHECKOUT_URL_LIFETIME: 'https://polar.sh/',
+    ALLOWED_BENEFIT_IDS: ['dd2e9603-904d-4f94-883a-4b09a3b7dc53'],
+    CHECKOUT_URL_MONTHLY: 'https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey',
+    CHECKOUT_URL_LIFETIME: 'https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey',
     ALLOW_LOCAL_DEMO_PRO: false,
     REVALIDATE_MS: 7 * 24 * 60 * 60 * 1000,
     MAX_OFFLINE_GRACE_MS: 30 * 24 * 60 * 60 * 1000,

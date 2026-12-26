@@ -64,10 +64,13 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(tokusho.includes('take.app.support@gmail.com'));
   });
 
-  it('keeps production ALLOW_LOCAL_DEMO_PRO disabled and embeds zero secrets', () => {
+  it('keeps production ALLOW_LOCAL_DEMO_PRO disabled, locks MaskSheet Benefit UUID, and embeds zero secrets', () => {
     const config = require('../public/lib/config.js');
     assert.equal(config.ALLOW_LOCAL_DEMO_PRO, false);
     assert.equal(config.ORGANIZATION_ID, 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a');
+    assert.deepEqual(config.ALLOWED_BENEFIT_IDS, ['dd2e9603-904d-4f94-883a-4b09a3b7dc53']);
+    assert.ok(config.CHECKOUT_URL_MONTHLY.startsWith('https://buy.polar.sh/'));
+    assert.ok(config.CHECKOUT_URL_LIFETIME.startsWith('https://buy.polar.sh/'));
     for (const file of walkFiles(ROOT)) {
       if (file.includes('tests')) continue;
       const content = fs.readFileSync(file, 'utf8');
