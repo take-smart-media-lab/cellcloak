@@ -112,16 +112,16 @@
       counters.truncatedByFreeLimit = true;
     }
 
-    // Step 1: Cell-level cleaning & empty row filtering (track per-row cell modification indices accurately)
+    // Step 1: Cell-level cleaning & empty row filtering (track per-row cell modification indices + pre-clean values)
     const cleaned = [];
     const cleanedChangedCols = [];
     for (let r = 0; r < workingGrid.length; r++) {
       const row = Array.isArray(workingGrid[r]) ? workingGrid[r] : [];
-      const rowChanges = new Set();
+      const rowChanges = new Map();
       const cleanedRow = row.map((cell, cIdx) => {
         const origStr = String(cell == null ? '' : cell);
         const nextStr = cleanCell(origStr, opts, counters);
-        if (nextStr !== origStr) rowChanges.add(cIdx);
+        if (nextStr !== origStr) rowChanges.set(cIdx, origStr);
         return nextStr;
       });
       const isHeaderRow = hasHeader && r === 0;
@@ -195,7 +195,7 @@
         const outChanges = [];
         if (header) {
           out.push([...header, isJa ? '名寄せグループ' : 'Dedup_Group']);
-          outChanges.push(new Set(headerChanges));
+          outChanges.push(new Map(headerChanges));
         }
         const rowToGroupId = new Map();
         for (const g of groupEntries) {
@@ -205,8 +205,8 @@
           const r = dataRows[i];
           const gid = rowToGroupId.get(r) || '';
           const nextRow = [...r, gid];
-          const nextChanges = new Set(dataRowChanges[i]);
-          if (gid) nextChanges.add(nextRow.length - 1);
+          const nextChanges = new Map(dataRowChanges[i]);
+          if (gid) nextChanges.set(nextRow.length - 1, '');
           out.push(nextRow);
           outChanges.push(nextChanges);
         }
@@ -235,13 +235,13 @@
         }
         for (const g of groupEntries) {
           const merged = [...g.rows[0]];
-          const mergedChanges = new Set(g.changeSets[0]);
+          const mergedChanges = new Map(g.changeSets[0]);
           for (let j = 1; j < g.rows.length; j++) {
             const dup = g.rows[j];
             for (let c = 0; c < merged.length; c++) {
               if (!merged[c] && dup[c]) {
                 merged[c] = dup[c];
-                mergedChanges.add(c);
+                if (!mergedChanges.has(c)) mergedChanges.set(c, '');
               }
             }
           }
@@ -254,14 +254,17 @@
     }
 
     const changedCells = new Set();
+    const cellBeforeMap = new Map();
     for (let r = 0; r < finalChangedCols.length; r++) {
-      for (const c of finalChangedCols[r]) {
-        changedCells.add(`${r}:${c}`);
+      for (const [c, beforeVal] of finalChangedCols[r].entries()) {
+        const key = `${r}:${c}`;
+        changedCells.add(key);
+        cellBeforeMap.set(key, beforeVal);
       }
     }
 
     counters.outputRows = Math.max(0, finalGrid.length - (hasHeader && finalGrid.length > 0 ? 1 : 0));
-    return { grid: finalGrid, stats: counters, changedCells };
+    return { grid: finalGrid, stats: counters, changedCells, cellBeforeMap };
   }
 
   const api = {

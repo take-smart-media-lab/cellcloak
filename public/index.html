@@ -14,7 +14,7 @@
       <div class="brand-wrap">
         <img src="./assets/favicon.svg" alt="CellCloak" class="brand-logo">
         <span class="brand-name">CellCloak</span>
-        <span class="brand-pill" data-i18n="brandTagline">100% ブラウザ完結・サーバー送信ゼロ</span>
+        <span class="brand-pill" data-i18n="brandTagline">100% ローカル処理 · 送信ゼロ</span>
       </div>
       <div class="header-actions">
         <span id="planBadge" class="plan-badge" data-i18n="navPlanFree">Freeプラン</span>
@@ -28,271 +28,423 @@
   </header>
 
   <main class="main-container">
-    <section class="hero-banner">
-      <h1 data-i18n="heroTitle">経理・実務CSV/Excelの文字化け修復・名寄せ・ゼロ落ち防止 ＆ 生成AI向けの可逆ダミー置換をブラウザ完結で。</h1>
-      <p data-i18n="heroSubtitle">ファイル送信ゼロ・外部Cookieゼロ。Shift-JIS/EUC-JP/Mac濁点修復、株式会社/(株)/㈱のあいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、さらにローカル対応表によるAI回答のワンクリック可逆復元まで1画面で完結。</p>
-      <div class="trust-row">
-        <span class="trust-chip" data-i18n="trustZeroUpload">ファイル送信ゼロ（完全ローカル）</span>
-        <span class="trust-chip" data-i18n="trustZeroCookie">外部解析Cookieゼロ（GA4等なし）</span>
-        <span class="trust-chip" data-i18n="trustNoLogin">Free版ログイン不要（最大300行）</span>
+    <!-- EDITORIAL SPLIT HERO: 3-Second Clarity + Visual Before -> After Proof -->
+    <section class="hero-editorial">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">日本の実務CSV・Excel専用 ローカル作業台 ＆ 可逆AIクローク</div>
+        <h1 data-i18n="heroTitle">壊れたCSVを直し、機密を隠してAIへ。回答は1クリックで元通り。</h1>
+        <p class="hero-lead" data-i18n="heroSubtitle">Shift-JIS文字化け・Mac濁点・先頭ゼロ落ち・表記揺れ名寄せから、生成AI向けのダミー置換＆可逆復元まで。ファイルは外部送信せずブラウザ内で完結します。</p>
+
+        <div class="hero-cta-row">
+          <button id="heroSampleBtn" type="button" class="btn btn-primary btn-lg" data-i18n="heroCtaSample">サンプルCSVで3秒体験</button>
+          <button id="heroUploadBtn" type="button" class="btn btn-lg" data-i18n="heroCtaUpload">手元のファイルを開く</button>
+        </div>
+
+        <div class="arch-proof-bar" aria-label="Local processing architecture">
+          <span class="arch-node" data-i18n="archFlowLeft">あなたのCSV / .xlsx</span>
+          <span class="arch-arrow">──▶</span>
+          <span class="arch-node arch-node-local" data-i18n="archFlowMid">PC内ブラウザメモリのみで処理</span>
+          <span class="arch-arrow">──✕──</span>
+          <span class="arch-node arch-node-blocked" data-i18n="archFlowRight">外部サーバー送信ゼロ</span>
+        </div>
+
+        <div class="trust-row">
+          <span class="trust-chip" data-i18n="trustCsp">CSP connect-src 'self'</span>
+          <span class="trust-chip" data-i18n="trustZeroCookie">外部Cookie・GA4 ゼロ</span>
+          <span class="trust-chip" data-i18n="trustNoLogin">Free版ログイン不要（300行）</span>
+        </div>
+      </div>
+
+      <!-- Visual Before -> After Transformation Showcase (Interactive!) -->
+      <div class="hero-diff-card">
+        <div class="hero-diff-top">
+          <div class="hero-diff-cols">
+            <span data-i18n="heroDiffHeaderBefore">BEFORE（実務の元CSV）</span>
+            <span>→</span>
+            <span data-i18n="heroDiffHeaderAfter">AFTER（CellCloak 変換後）</span>
+          </div>
+          <span class="hero-diff-local-tag" data-i18n="heroDiffBadgeLocal">100% LOCAL · 0 BYTES SENT</span>
+        </div>
+
+        <div class="hero-diff-rows">
+          <button id="heroRowFix" type="button" class="hero-diff-row">
+            <div class="hero-diff-row-meta">
+              <span class="hero-diff-label" data-i18n="heroDiffRow1Label">文字化け・Mac濁点</span>
+              <span class="hero-diff-tag hero-diff-tag-repair" data-i18n="heroDiffRow1Tag">自動修復</span>
+            </div>
+            <span class="hero-diff-before" data-i18n="heroDiffRow1Before">Shift-JIS · ハ゛ックアッフ゜</span>
+            <span class="hero-diff-arrow">→</span>
+            <span class="hero-diff-after hero-diff-after-repair" data-i18n="heroDiffRow1After">バックアップ</span>
+          </button>
+
+          <button id="heroRowZero" type="button" class="hero-diff-row">
+            <div class="hero-diff-row-meta">
+              <span class="hero-diff-label" data-i18n="heroDiffRow2Label">先頭ゼロ死守</span>
+              <span class="hero-diff-tag hero-diff-tag-pro" data-i18n="heroDiffRow2Tag">.xlsx / CP932</span>
+            </div>
+            <span class="hero-diff-before" data-i18n="heroDiffRow2Before">00101（Excelで101に消失）</span>
+            <span class="hero-diff-arrow">→</span>
+            <span class="hero-diff-after" data-i18n="heroDiffRow2After">00101</span>
+          </button>
+
+          <button id="heroRowNayose" type="button" class="hero-diff-row">
+            <div class="hero-diff-row-meta">
+              <span class="hero-diff-label" data-i18n="heroDiffRow3Label">表記揺れ名寄せ</span>
+              <span class="hero-diff-tag hero-diff-tag-pro" data-i18n="heroDiffRow3Tag">名寄せ</span>
+            </div>
+            <span class="hero-diff-before" data-i18n="heroDiffRow3Before">株式会社山田商事 ＋ (株)山田商事</span>
+            <span class="hero-diff-arrow">→</span>
+            <span class="hero-diff-after hero-diff-after-repair" data-i18n="heroDiffRow3After">1行に統合・空欄補完</span>
+          </button>
+
+          <button id="heroRowCloak" type="button" class="hero-diff-row">
+            <div class="hero-diff-row-meta">
+              <span class="hero-diff-label" data-i18n="heroDiffRow4Label">可逆AIクローク</span>
+              <span class="hero-diff-tag" data-i18n="heroDiffRow4Tag">⇄ 1クリック復元</span>
+            </div>
+            <span class="hero-diff-before" data-i18n="heroDiffRow4Before">株式会社山田商事 · ¥1,250,000</span>
+            <span class="hero-diff-arrow">→</span>
+            <span class="hero-diff-after" data-i18n="heroDiffRow4After">会社_001 · [金額_001]</span>
+          </button>
+        </div>
+
+        <div class="hero-diff-footer" data-i18n="heroDiffFooter">ChatGPT / Claude に安全投入 → 回答内の「会社_001」を手元で一発復元</div>
       </div>
     </section>
 
-    <nav class="mode-tabs" role="tablist">
-      <button id="tabCleanBtn" type="button" class="mode-tab active" role="tab" aria-selected="true" data-i18n="tabClean">1. 修復・整形・名寄せ・AI匿名化</button>
-      <button id="tabRestoreBtn" type="button" class="mode-tab" role="tab" aria-selected="false" data-i18n="tabRestore">2. AI回答の可逆復元（Pro）</button>
+    <!-- STUDIO STEPPER & MODE SWITCH -->
+    <nav class="studio-stepper" aria-label="Workflow steps">
+      <div class="segmented-track" role="tablist">
+        <button id="tabCleanBtn" type="button" class="mode-tab active" role="tab" aria-selected="true" data-i18n="tabClean">Step 1–3: 変換・匿名化スタジオ</button>
+        <button id="tabRestoreBtn" type="button" class="mode-tab" role="tab" aria-selected="false" data-i18n="tabRestore">AI回答の可逆復元（Pro）</button>
+      </div>
+      <ol class="step-breadcrumbs" aria-hidden="true">
+        <li id="crumbStep1" class="is-active" data-i18n="crumbStep1">1. 目的＆データ</li>
+        <li id="crumbStep2" data-i18n="crumbStep2">2. ライブ比較＆調整</li>
+        <li id="crumbStep3" data-i18n="crumbStep3">3. 出力 / AI復元</li>
+      </ol>
     </nav>
 
-    <!-- TAB 1: CLEAN & MASK -->
-    <section id="cleanWorkspace" class="workspace-grid">
-      <aside class="panel-stack">
-        <!-- Input Card -->
-        <div class="card">
-          <div id="dropzone" class="dropzone" tabindex="0" role="button">
-            <div class="dropzone-title" data-i18n="dropTitle">CSV / TSV / Excel (.xlsx) をドラッグ＆ドロップ</div>
-            <div class="dropzone-sub" data-i18n="dropSub">またはクリックしてファイル選択</div>
-            <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.xlsx" multiple class="hidden">
-          </div>
-          <div class="quick-actions">
-            <button id="loadSampleBtn" type="button" class="btn btn-primary btn-sm" data-i18n="btnLoadSample">サンプルデータで試す</button>
-            <button id="openPasteBtn" type="button" class="btn btn-sm" data-i18n="btnPasteText">テキスト貼付</button>
-            <button id="clearFilesBtn" type="button" class="btn btn-sm" data-i18n="btnClearFiles">すべてクリア</button>
+    <div id="studioRoot" class="studio-stack">
+      <!-- CLEAN & CLOAK 3-STEP STUDIO -->
+      <div id="cleanWorkspace" class="studio-stack">
+        <!-- STEP 1: PURPOSE CARDS + HORIZONTAL DROPZONE -->
+        <section id="step1Section" class="card" aria-labelledby="step1Heading">
+          <header class="step-header">
+            <span class="step-badge">STEP 1</span>
+            <h2 id="step1Heading" data-i18n="step1Heading">やりたいことを選んで、データを投入</h2>
+          </header>
+
+          <div id="purposeGrid" class="purpose-grid" role="radiogroup" aria-labelledby="step1Heading">
+            <article id="purposeCardFix" class="purpose-card" data-purpose="fix" tabindex="0" role="radio" aria-checked="false">
+              <div>
+                <div class="purpose-card-top">
+                  <span class="purpose-num">01 FIX</span>
+                  <span class="free-tag">FREE</span>
+                </div>
+                <h3 data-i18n="purposeFixTitle">文字化け修復 ＆ Excel安全整形</h3>
+                <p data-i18n="purposeFixDesc">Shift-JIS化け・Mac濁点分離を自動修復。先頭ゼロ（00101等）を落とさず出力。</p>
+              </div>
+              <div class="purpose-example-chip">
+                <span class="ex-before">ハ゛ックアッフ゜</span>
+                <span>→</span>
+                <span class="ex-after">バックアップ</span>
+              </div>
+              <button id="trySampleFixBtn" type="button" class="btn btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
+            </article>
+
+            <article id="purposeCardAi" class="purpose-card active" data-purpose="ai" tabindex="0" role="radio" aria-checked="true">
+              <div>
+                <div class="purpose-card-top">
+                  <span class="purpose-num">02 CLOAK</span>
+                  <span class="free-tag">FREE + PRO</span>
+                </div>
+                <h3 data-i18n="purposeAiTitle">AI投入前の機密クローク ＆ 復元</h3>
+                <p data-i18n="purposeAiDesc">社名・金額・T番号をマスク／ダミー化してAIへ。回答を1クリックで実データ復元。</p>
+              </div>
+              <div class="purpose-example-chip">
+                <span class="ex-before">株式会社山田商事</span>
+                <span>→</span>
+                <span class="ex-after">会社_001 ⇄ 復元</span>
+              </div>
+              <button id="trySampleAiBtn" type="button" class="btn btn-primary btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
+            </article>
+
+            <article id="purposeCardNayose" class="purpose-card" data-purpose="nayose" tabindex="0" role="radio" aria-checked="false">
+              <div>
+                <div class="purpose-card-top">
+                  <span class="purpose-num">03 NAYOSE</span>
+                  <span class="pro-tag">PRO</span>
+                </div>
+                <h3 data-i18n="purposeNayoseTitle">取引先・顧客リストのあいまい名寄せ</h3>
+                <p data-i18n="purposeNayoseDesc">株式会社・(株)・㈱や全角半角・カナの揺れを吸収し、重複行を自動統合。</p>
+              </div>
+              <div class="purpose-example-chip">
+                <span class="ex-before">(株)山田商事</span>
+                <span>→</span>
+                <span class="ex-after">1行統合・空欄補完</span>
+              </div>
+              <button id="trySampleNayoseBtn" type="button" class="btn btn-pro btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
+            </article>
           </div>
 
-          <div id="fileQueue" class="file-queue"></div>
+          <div id="purposeNoticeBanner" class="alert-banner info hidden"></div>
 
-          <div id="encodingRow" class="field-row hidden">
-            <label for="encodingSelect" class="field-label" data-i18n="labelEncoding">文字コード</label>
-            <select id="encodingSelect" class="select-input">
-              <option value="auto" data-i18n="encAuto">自動判別（推奨）</option>
-              <option value="shift-jis">Shift-JIS (CP932)</option>
-              <option value="utf-8">UTF-8</option>
-              <option value="utf-8-bom">UTF-8 (BOM)</option>
-              <option value="euc-jp">EUC-JP</option>
-              <option value="utf-16le">UTF-16LE</option>
-              <option value="utf-16be">UTF-16BE</option>
-            </select>
+          <div class="input-bar-row">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button">
+              <div>
+                <div class="dropzone-title" data-i18n="dropTitle">CSV / TSV / Excel (.xlsx) をドラッグ＆ドロップ</div>
+                <div class="dropzone-sub" data-i18n="dropSub">クリックしてファイル選択 · Free: 1ファイル300行まで / Pro: 複数ファイル・行数無制限</div>
+              </div>
+              <div class="format-pills" aria-hidden="true">
+                <span class="format-pill">.csv</span>
+                <span class="format-pill">.xlsx</span>
+                <span class="format-pill">Shift-JIS</span>
+                <span class="format-pill">UTF-8</span>
+              </div>
+              <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.xlsx" multiple class="hidden">
+            </div>
+            <div class="input-bar-actions">
+              <button id="loadSampleBtn" type="button" class="btn btn-primary" data-i18n="btnLoadSample">サンプルCSVを読込</button>
+              <button id="openPasteBtn" type="button" class="btn" data-i18n="btnPasteText">テキスト貼付</button>
+              <button id="clearFilesBtn" type="button" class="btn btn-sm hidden" data-i18n="btnClearFiles">クリア</button>
+            </div>
           </div>
 
-          <div id="sheetRow" class="field-row hidden">
-            <label for="sheetSelect" class="field-label" data-i18n="labelSheet">シート選択</label>
-            <select id="sheetSelect" class="select-input"></select>
-          </div>
-        </div>
+          <div id="fileQueue" class="file-queue-horizontal"></div>
+        </section>
 
-        <!-- Step 1: Clean -->
-        <div class="card">
-          <h2 class="card-title">
-            <span data-i18n="secCleanTitle">1. 文字化け修復・基本整形</span>
-            <span class="free-tag">FREE</span>
-          </h2>
-          <div class="checkbox-list">
-            <label class="checkbox-item">
+        <!-- STEP 2: FULL-WIDTH LIVE DIFF PREVIEW + QUICK PILLS + COLLAPSIBLE ADVANCED DRAWER -->
+        <section id="step2Section" class="card" aria-labelledby="step2Heading">
+          <header class="step-header step-header-split">
+            <div class="step-title-group">
+              <span class="step-badge">STEP 2</span>
+              <h2 id="step2Heading" data-i18n="step2Heading">ライブ変換プレビュー ＆ 細かな調整</h2>
+            </div>
+
+            <div class="kpi-strip" aria-live="polite">
+              <span class="kpi-pill"><span data-i18n="statEncoding">文字コード</span>: <strong id="statEncoding">—</strong></span>
+              <span class="kpi-pill"><span data-i18n="statRows">データ行数</span>: <strong id="statRows">0</strong></span>
+              <span class="kpi-pill kpi-clean"><span data-i18n="statNfd">濁点修復</span>: <strong id="statNfd">0</strong></span>
+              <span class="kpi-pill"><span data-i18n="statDedup">重複名寄せ</span>: <strong id="statDedup">0</strong></span>
+              <span class="kpi-pill kpi-pii"><span data-i18n="statPii">PII置換</span>: <strong id="statPii">0</strong></span>
+            </div>
+          </header>
+
+          <!-- Read-Only Pro Opportunity Diagnostics (Free users see what Pro would also fix!) -->
+          <div id="proDiagnosticsBar" class="diagnostic-bar hidden"></div>
+          <div id="freeLimitBanner" class="alert-banner hidden"></div>
+
+          <!-- Horizontal Quick-Toggle Pill Bar -->
+          <div id="quickControlsBar" class="quick-pill-bar">
+            <label class="toggle-pill">
               <input id="optRepairNfd" type="checkbox" checked>
-              <span data-i18n="optRepairNfd">Mac濁点分離（NFD→NFC）修復</span>
+              <span data-i18n="pillRepairNfd">Mac濁点修復</span>
             </label>
-            <label class="checkbox-item">
-              <input id="optTrim" type="checkbox" checked>
-              <span data-i18n="optTrim">前後空白トリム・改行正規化</span>
-            </label>
-            <label class="checkbox-item">
-              <input id="optRemoveEmpty" type="checkbox" checked>
-              <span data-i18n="optRemoveEmpty">完全な空行を削除</span>
-            </label>
-            <label class="checkbox-item">
+            <label class="toggle-pill">
               <input id="optHalfWidth" type="checkbox">
-              <span data-i18n="optHalfWidth">全角英数・ハイフンを半角化</span>
+              <span data-i18n="pillHalfWidth">全角英数→半角</span>
             </label>
-            <label class="checkbox-item">
-              <input id="optFormulaGuard" type="checkbox" checked>
-              <span data-i18n="optFormulaGuard">CSV数式インジェクション防御（=,+,@等）</span>
-            </label>
-            <label class="checkbox-item">
-              <input id="optHasHeader" type="checkbox" checked>
-              <span data-i18n="optHasHeader">1行目をヘッダー行として扱う</span>
-            </label>
-          </div>
-        </div>
 
-        <!-- Step 2: Deduplication (Pro) -->
-        <div class="card">
-          <h2 class="card-title">
-            <span data-i18n="secDedupTitle">2. あいまい名寄せ・重複削除</span>
-            <span class="pro-tag">PRO</span>
-          </h2>
-          <div class="checkbox-list">
-            <label class="checkbox-item">
-              <input id="optDedupEnable" type="checkbox" data-pro="true">
-              <span data-i18n="optDedupEnable">名寄せ（重複検出・統合）を有効にする</span>
-            </label>
-          </div>
-          <div id="dedupControls" class="hidden">
-            <div class="field-row">
-              <label for="dedupModeSelect" class="field-label" data-i18n="labelDedupMode">重複時の処理</label>
-              <select id="dedupModeSelect" class="select-input">
+            <div class="pill-group">
+              <label class="toggle-pill">
+                <input id="optDedupEnable" type="checkbox" data-pro="true">
+                <span data-i18n="pillDedup">あいまい名寄せ</span>
+                <span class="pro-tag">PRO</span>
+              </label>
+              <select id="dedupModeSelect" class="select-pill hidden" aria-label="Duplicate handling">
                 <option value="merge" data-i18n="dedupMerge">重複を統合（空欄を補完）</option>
                 <option value="remove" data-i18n="dedupRemove">重複行を削除（先頭を維持）</option>
-                <option value="mark" data-i18n="dedupMark">削除せず「名寄せグループ」列を追加</option>
-              </select>
-            </div>
-            <div class="checkbox-list field-row">
-              <label class="checkbox-item">
-                <input id="optNormCorp" type="checkbox" checked>
-                <span data-i18n="optNormCorp">法人格揺れ吸収（株式会社/(株)/㈱等）</span>
-              </label>
-              <label class="checkbox-item">
-                <input id="optNormKana" type="checkbox" checked>
-                <span data-i18n="optNormKana">カタカナ・ひらがな揺れ吸収</span>
-              </label>
-            </div>
-            <div class="field-row">
-              <span class="field-label" data-i18n="labelDedupCols">名寄せキー列（未選択時は全列判定）</span>
-              <div id="dedupColPills" class="col-pills"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3: PII Mask & Pseudonymization -->
-        <div class="card">
-          <h2 class="card-title">
-            <span data-i18n="secPiiTitle">3. 個人情報マスク ＆ 生成AI向けダミー置換</span>
-            <span class="free-tag">FREE + PRO</span>
-          </h2>
-          <div class="checkbox-list">
-            <label class="checkbox-item">
-              <input id="optPiiEnable" type="checkbox" checked>
-              <span data-i18n="optPiiEnable">個人情報（PII）の自動検出・置換を有効にする</span>
-            </label>
-          </div>
-          <div id="piiControls">
-            <div class="field-row">
-              <label for="piiModeSelect" class="field-label" data-i18n="labelPiiMode">置換モード</label>
-              <select id="piiModeSelect" class="select-input">
-                <option value="mask" data-i18n="piiModeMask">固定マスク（[非公開]等）— Free</option>
-                <option value="dummy" data-i18n="piiModeDummy">一貫ダミー置換＆可逆復元対応 — Pro</option>
+                <option value="mark" data-i18n="dedupMark">「名寄せグループ」列を追加</option>
               </select>
             </div>
 
-            <div class="sub-section-label" data-i18n="piiGroupFree">基本PII（Free）</div>
-            <div class="checkbox-list">
-              <label class="checkbox-item"><input id="catEmail" type="checkbox" checked><span data-i18n="catEmail">メールアドレス</span></label>
-              <label class="checkbox-item"><input id="catPhone" type="checkbox" checked><span data-i18n="catPhone">電話番号</span></label>
-              <label class="checkbox-item"><input id="catCard" type="checkbox" checked><span data-i18n="catCard">クレジットカード（Luhn検証）</span></label>
-              <label class="checkbox-item"><input id="catSecrets" type="checkbox" checked><span data-i18n="catSecrets">APIキー・トークン</span></label>
-            </div>
-
-            <div class="sub-section-label" data-i18n="piiGroupPro">日本実務PII（Pro）</div>
-            <div class="checkbox-list">
-              <label class="checkbox-item"><input id="catInvoice" type="checkbox" data-pro="true"><span data-i18n="catInvoice">インボイス(T+13桁)・法人番号</span></label>
-              <label class="checkbox-item"><input id="catMoney" type="checkbox" data-pro="true"><span data-i18n="catMoney">金額（¥・円・万円・$）</span></label>
-              <label class="checkbox-item"><input id="catPostal" type="checkbox" data-pro="true"><span data-i18n="catPostal">郵便番号・住所（47都道府県）</span></label>
-              <label class="checkbox-item"><input id="catJpOrg" type="checkbox" data-pro="true"><span data-i18n="catJpOrg">社名（株式会社等）・〇〇様</span></label>
-              <label class="checkbox-item"><input id="optHeaderHints" type="checkbox" data-pro="true"><span data-i18n="optHeaderHints">列名ヒント自動検出（氏名・取引先・金額列等）</span></label>
-            </div>
-
-            <div class="field-row">
-              <label for="customTermsInput" class="field-label" data-i18n="labelCustomTerms">追加マスクワード（カンマ・改行区切り / Pro）</label>
-              <input id="customTermsInput" type="text" class="text-input" data-pro="true" data-i18n-placeholder="placeholderCustomTerms" placeholder="例: 極秘プロジェクトA, 新規案件X">
+            <div class="pill-group">
+              <label class="toggle-pill">
+                <input id="optPiiEnable" type="checkbox" checked>
+                <span data-i18n="pillPii">PII匿名化</span>
+              </label>
+              <select id="piiModeSelect" class="select-pill" aria-label="Replacement mode">
+                <option value="mask" data-i18n="piiModeMask">固定マスク（Free）</option>
+                <option value="dummy" data-i18n="piiModeDummy">一貫ダミー＆可逆復元（Pro）</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <!-- Step 4: Recipes (Pro) -->
-        <div class="card">
-          <h2 class="card-title">
-            <span data-i18n="secRecipeTitle">4. 変換レシピ（プリセット）</span>
-            <span class="pro-tag">PRO</span>
-          </h2>
-          <div class="inline-row">
-            <select id="recipeSelect" class="select-input"></select>
-            <button id="applyRecipeBtn" type="button" class="btn btn-sm" data-i18n="btnApplyRecipe">適用</button>
-          </div>
-          <div class="quick-actions">
-            <button id="saveRecipeBtn" type="button" class="btn btn-pro btn-sm" data-i18n="btnSaveRecipe">現在設定を保存</button>
-            <button id="deleteRecipeBtn" type="button" class="btn btn-sm hidden" data-i18n="btnDeleteRecipe">削除</button>
-          </div>
-        </div>
-      </aside>
+          <!-- Collapsible Advanced Settings Drawer (Closed by Default!) -->
+          <details id="advancedDrawer" class="advanced-drawer">
+            <summary class="advanced-summary">
+              <span data-i18n="advancedDrawerTitle">詳細設定（文字コード・名寄せキー列・PII個別カテゴリ・変換レシピ）</span>
+              <span id="advancedActiveSummary" class="subtle-badge"></span>
+            </summary>
 
-      <!-- Right Preview & Export Canvas -->
-      <div class="panel-stack">
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="statEncoding">文字コード</div>
-            <div id="statEncoding" class="stat-value">—</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="statRows">データ行数</div>
-            <div id="statRows" class="stat-value">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="statNfd">濁点修復</div>
-            <div id="statNfd" class="stat-value">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="statDedup">重複名寄せ</div>
-            <div id="statDedup" class="stat-value">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="statPii">PII検出・置換</div>
-            <div id="statPii" class="stat-value">0</div>
-          </div>
-        </div>
+            <div class="advanced-grid">
+              <div class="advanced-panel">
+                <h3 class="advanced-panel-title" data-i18n="advSecClean">入力・基本整形</h3>
+                <div id="encodingRow" class="field-row hidden">
+                  <label for="encodingSelect" class="field-label" data-i18n="labelEncoding">文字コード</label>
+                  <select id="encodingSelect" class="select-input">
+                    <option value="auto" data-i18n="encAuto">自動判別（推奨）</option>
+                    <option value="shift-jis">Shift-JIS (CP932)</option>
+                    <option value="utf-8">UTF-8</option>
+                    <option value="utf-8-bom">UTF-8 (BOM)</option>
+                    <option value="euc-jp">EUC-JP</option>
+                    <option value="utf-16le">UTF-16LE</option>
+                    <option value="utf-16be">UTF-16BE</option>
+                  </select>
+                </div>
+                <div id="sheetRow" class="field-row hidden">
+                  <label for="sheetSelect" class="field-label" data-i18n="labelSheet">シート選択</label>
+                  <select id="sheetSelect" class="select-input"></select>
+                </div>
+                <div class="checkbox-list mt-10">
+                  <label class="checkbox-item"><input id="optTrim" type="checkbox" checked><span data-i18n="optTrim">前後空白トリム・改行正規化</span></label>
+                  <label class="checkbox-item"><input id="optRemoveEmpty" type="checkbox" checked><span data-i18n="optRemoveEmpty">完全な空行を削除</span></label>
+                  <label class="checkbox-item"><input id="optFormulaGuard" type="checkbox" checked><span data-i18n="optFormulaGuard">CSV数式インジェクション防御（=,+,@等）</span></label>
+                  <label class="checkbox-item"><input id="optHasHeader" type="checkbox" checked><span data-i18n="optHasHeader">1行目をヘッダー行として扱う</span></label>
+                </div>
+              </div>
 
-        <div id="freeLimitBanner" class="alert-banner hidden"></div>
+              <div class="advanced-panel">
+                <h3 class="advanced-panel-title">
+                  <span data-i18n="advSecDedup">名寄せルール・キー列</span>
+                  <span class="pro-tag">PRO</span>
+                </h3>
+                <div id="dedupControls" class="hidden">
+                  <div class="checkbox-list">
+                    <label class="checkbox-item"><input id="optNormCorp" type="checkbox" checked><span data-i18n="optNormCorp">法人格揺れ吸収（株式会社/(株)/㈱等）</span></label>
+                    <label class="checkbox-item"><input id="optNormKana" type="checkbox" checked><span data-i18n="optNormKana">カタカナ・ひらがな揺れ吸収</span></label>
+                  </div>
+                  <div class="field-row">
+                    <span class="field-label" data-i18n="labelDedupCols">名寄せキー列（未選択時は全列判定）</span>
+                    <div id="dedupColPills" class="col-pills"></div>
+                  </div>
+                </div>
+                <p id="dedupOffNote" class="subtle-note" data-i18n="dedupOffNote">上のツールバーで「あいまい名寄せ」をONにすると設定できます。</p>
+              </div>
 
-        <div class="card">
+              <div class="advanced-panel">
+                <h3 class="advanced-panel-title" data-i18n="advSecPii">PII検出カテゴリ・カスタム語句</h3>
+                <div id="piiControls">
+                  <div class="sub-section-label" data-i18n="piiGroupFree">基本PII（Free）</div>
+                  <div class="checkbox-list">
+                    <label class="checkbox-item"><input id="catEmail" type="checkbox" checked><span data-i18n="catEmail">メールアドレス</span></label>
+                    <label class="checkbox-item"><input id="catPhone" type="checkbox" checked><span data-i18n="catPhone">電話番号</span></label>
+                    <label class="checkbox-item"><input id="catCard" type="checkbox" checked><span data-i18n="catCard">クレジットカード（Luhn）</span></label>
+                    <label class="checkbox-item"><input id="catSecrets" type="checkbox" checked><span data-i18n="catSecrets">APIキー・トークン</span></label>
+                  </div>
+                  <div class="sub-section-label" data-i18n="piiGroupPro">日本実務PII（Pro）</div>
+                  <div class="checkbox-list">
+                    <label class="checkbox-item"><input id="catInvoice" type="checkbox" data-pro="true"><span data-i18n="catInvoice">インボイス(T+13桁)・法人番号</span></label>
+                    <label class="checkbox-item"><input id="catMoney" type="checkbox" data-pro="true"><span data-i18n="catMoney">金額（¥・円・万円・$）</span></label>
+                    <label class="checkbox-item"><input id="catPostal" type="checkbox" data-pro="true"><span data-i18n="catPostal">郵便番号・住所（47都道府県）</span></label>
+                    <label class="checkbox-item"><input id="catJpOrg" type="checkbox" data-pro="true"><span data-i18n="catJpOrg">社名（株式会社等）・〇〇様</span></label>
+                    <label class="checkbox-item"><input id="optHeaderHints" type="checkbox" data-pro="true"><span data-i18n="optHeaderHints">列名ヒント自動検出（氏名・取引先・金額）</span></label>
+                  </div>
+                  <div class="field-row">
+                    <label for="customTermsInput" class="field-label" data-i18n="labelCustomTerms">追加マスクワード（カンマ・改行区切り / Pro）</label>
+                    <input id="customTermsInput" type="text" class="text-input" data-pro="true" data-i18n-placeholder="placeholderCustomTerms" placeholder="例: 極秘プロジェクトA, 新規案件X">
+                  </div>
+                </div>
+                <p id="piiOffNote" class="subtle-note hidden" data-i18n="piiOffNote">上のツールバーで「PII匿名化」をONにすると設定できます。</p>
+              </div>
+
+              <div class="advanced-panel">
+                <h3 class="advanced-panel-title">
+                  <span data-i18n="secRecipeTitle">変換レシピ（プリセット）</span>
+                  <span class="pro-tag">PRO</span>
+                </h3>
+                <div class="inline-row">
+                  <select id="recipeSelect" class="select-input"></select>
+                  <button id="applyRecipeBtn" type="button" class="btn btn-sm" data-i18n="btnApplyRecipe">適用</button>
+                </div>
+                <div class="quick-actions">
+                  <button id="saveRecipeBtn" type="button" class="btn btn-pro btn-sm" data-i18n="btnSaveRecipe">現在設定を保存</button>
+                  <button id="deleteRecipeBtn" type="button" class="btn btn-sm hidden" data-i18n="btnDeleteRecipe">削除</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- View Switcher (Diff / Output / Original) + Filter -->
           <div class="preview-toolbar">
-            <strong data-i18n="previewTitle">出力プレビュー</strong>
+            <div id="previewViewMode" class="segmented-track" role="group" aria-label="Preview view mode">
+              <button id="viewDiffBtn" type="button" class="seg-btn active" data-view="diff" data-i18n="viewDiff">Before → After 比較</button>
+              <button id="viewAfterBtn" type="button" class="seg-btn" data-view="after" data-i18n="viewAfter">変換後のみ</button>
+              <button id="viewBeforeBtn" type="button" class="seg-btn" data-view="before" data-i18n="viewBefore">変換前</button>
+            </div>
             <div class="inline-row">
               <label class="checkbox-item">
                 <input id="optHighlightDiff" type="checkbox" checked>
-                <span data-i18n="optHighlightDiff">変更・PII置換箇所をハイライト</span>
+                <span data-i18n="optHighlightDiff">変更箇所をハイライト</span>
+              </label>
+              <label class="checkbox-item">
+                <input id="optChangedRowsOnly" type="checkbox">
+                <span data-i18n="optChangedRowsOnly">変更行のみ</span>
               </label>
               <input id="searchInput" type="search" class="text-input search-input" data-i18n-placeholder="searchPlaceholder" placeholder="テーブル内を検索…">
             </div>
           </div>
 
-          <div id="tableContainer" class="table-scroll">
-            <div class="empty-state" data-i18n="previewEmpty">左側のエリアにCSV/Excelファイルをドロップするか、「サンプルデータで試す」をクリックしてください。</div>
-          </div>
+          <div id="tableContainer" class="table-scroll"></div>
           <div id="previewCapNote" class="subtle-note hidden" data-i18n="previewCapNote"></div>
-        </div>
+        </section>
 
-        <div class="card">
-          <h2 class="card-title" data-i18n="exportTitle">ローカル出力・コピー（サーバー送信ゼロ）</h2>
-          <div class="export-bar">
-            <button id="exportUtf8BomBtn" type="button" class="btn btn-primary" disabled data-i18n="btnExportUtf8Bom">UTF-8 BOM CSV</button>
-            <button id="copyMarkdownBtn" type="button" class="btn" disabled data-i18n="btnCopyMarkdown">AI用Markdownコピー</button>
-            <button id="copyTsvBtn" type="button" class="btn" disabled data-i18n="btnCopyTsv">Excel用TSVコピー</button>
-            <button id="exportXlsxBtn" type="button" class="btn btn-pro" disabled><span data-i18n="btnExportXlsx">先頭ゼロ保持 .xlsx</span> <span class="pro-tag">PRO</span></button>
-            <button id="exportCp932Btn" type="button" class="btn btn-pro" disabled><span data-i18n="btnExportCp932">CP932 (Shift-JIS) CSV</span> <span class="pro-tag">PRO</span></button>
-            <button id="exportZipBtn" type="button" class="btn btn-pro hidden" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
-            <button id="downloadVaultBtn" type="button" class="btn btn-pro hidden" disabled><span data-i18n="btnDownloadVault">ローカル対応表 JSON保存</span> <span class="pro-tag">PRO</span></button>
-            <button id="goRestoreBtn" type="button" class="btn hidden" data-i18n="btnGoRestore">対応表を使ってAI回答を復元 →</button>
+        <!-- STEP 3: LOCAL EXPORT & COPY STUDIO -->
+        <section id="step3Section" class="card" aria-labelledby="step3Heading">
+          <header class="step-header step-header-split">
+            <div class="step-title-group">
+              <span class="step-badge">STEP 3</span>
+              <h2 id="step3Heading" data-i18n="exportTitle">ローカル出力・コピー（外部送信ゼロ）</h2>
+            </div>
+            <div class="segmented-track" role="tablist">
+              <button id="step3ExportTabBtn" type="button" class="seg-btn active" role="tab" aria-selected="true" data-i18n="step3TabExport">出力・コピー</button>
+              <button id="step3RestoreTabBtn" type="button" class="seg-btn" role="tab" aria-selected="false" data-i18n="step3TabRestore">AI回答の可逆復元（Pro）</button>
+            </div>
+          </header>
+
+          <div class="export-primary-row">
+            <button id="exportUtf8BomBtn" type="button" class="btn btn-primary btn-lg" disabled data-i18n="btnExportUtf8Bom">UTF-8 BOM CSV</button>
+            <button id="copyMarkdownBtn" type="button" class="btn btn-lg" disabled data-i18n="btnCopyMarkdown">AI用Markdownコピー</button>
+            <button id="exportXlsxBtn" type="button" class="btn btn-pro btn-lg" disabled><span data-i18n="btnExportXlsx">先頭ゼロ保持 .xlsx</span> <span class="pro-tag">PRO</span></button>
           </div>
-        </div>
+
+          <div class="export-secondary-row">
+            <button id="copyTsvBtn" type="button" class="btn btn-sm" disabled data-i18n="btnCopyTsv">Excel用TSVコピー</button>
+            <button id="exportCp932Btn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportCp932">CP932 (Shift-JIS) CSV</span> <span class="pro-tag">PRO</span></button>
+            <button id="exportZipBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
+            <button id="downloadVaultBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnDownloadVault">ローカル対応表 JSON保存</span> <span class="pro-tag">PRO</span></button>
+            <button id="goRestoreBtn" type="button" class="btn btn-sm hidden" data-i18n="btnGoRestore">Step 2: AI回答を実データに復元 →</button>
+          </div>
+        </section>
       </div>
-    </section>
 
-    <!-- TAB 2: REVERSIBLE RESTORE (PRO) -->
-    <section id="restoreWorkspace" class="panel-stack hidden">
-      <div class="card">
-        <h2 class="card-title">
-          <span data-i18n="restoreTitle">生成AIの回答をワンクリックで実データに可逆復元（Pro）</span>
-          <span class="pro-tag">PRO</span>
-        </h2>
-        <p class="subtle-note" data-i18n="restoreSubtitle">ChatGPT・Claude・Geminiが出力したテキストやCSV/Excel内のダミー値を、手元のローカル対応表を使ってブラウザ内で元に戻します。</p>
+      <!-- TAB 2: REVERSIBLE RESTORE STUDIO -->
+      <section id="restoreWorkspace" class="card hidden" aria-labelledby="restoreHeading">
+        <header class="step-header step-header-split">
+          <div class="step-title-group">
+            <span class="step-badge">RESTORE</span>
+            <h2 id="restoreHeading">
+              <span data-i18n="restoreTitle">AIの回答を、手元の対応表で1クリック実データ復元</span>
+              <span class="pro-tag">PRO</span>
+            </h2>
+          </div>
+          <button id="backToCleanBtn" type="button" class="btn btn-sm" data-i18n="btnBackToStudio">← 変換スタジオに戻る</button>
+        </header>
 
+        <p class="subtle-note" data-i18n="restoreSubtitle">ChatGPT・Claude・Geminiが返したテキストやCSV/Excel内の「会社_001」「[金額_001]」を、ブラウザ内だけで元の実データに戻します。</p>
         <div class="alert-banner danger" data-i18n="vaultWarning">セキュリティ注意: ローカル対応表JSONには元の個人情報が含まれます。絶対に生成AIや外部サービスへアップロードしないでください。</div>
 
         <div class="inline-row vault-bar">
           <div id="vaultStatusText" class="alert-banner info vault-status-box"></div>
-          <div>
-            <button id="loadVaultFileBtn" type="button" class="btn" data-i18n="btnLoadVaultFile">対応表 JSON を読み込む</button>
+          <div class="vault-actions">
+            <button id="tryRestoreSampleBtn" type="button" class="btn btn-primary btn-sm" data-i18n="btnTryRestoreSample">サンプルAI回答で復元を体験</button>
+            <button id="loadVaultFileBtn" type="button" class="btn btn-sm" data-i18n="btnLoadVaultFile">対応表 JSON を読み込む</button>
             <input id="vaultFileInput" type="file" accept=".json" class="hidden">
           </div>
         </div>
+
+        <div id="vaultMappingPreview" class="mapping-chip-strip hidden"></div>
 
         <div class="restore-grid">
           <div>
@@ -319,28 +471,23 @@
             <input id="restoreFileInput" type="file" accept=".csv,.tsv,.txt,.xlsx" class="hidden">
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- PRICING -->
+    <!-- PRICING & FREE VS PRO COMPARISON MATRIX -->
     <section class="pricing-section" aria-labelledby="pricingHeading">
       <div class="pricing-header">
-        <h2 id="pricingHeading" data-i18n="pricingHeading">シンプルで透明な料金プラン</h2>
-        <p data-i18n="pricingSub">Free版はログイン不要・無期限でご利用いただけます。Pro版は最大3端末まで有効化可能。</p>
+        <h2 id="pricingHeading" data-i18n="pricingHeading">Freeは永久無料。実務のフル機能は買い切りでも。</h2>
+        <p data-i18n="pricingSub">ログイン不要ですぐ開始。Proは月額$7、または追加費用なしの買い切り$39（約5.5ヶ月分で永続・最大3端末）。</p>
       </div>
+
       <div class="pricing-grid">
         <div class="price-card">
           <div>
             <strong data-i18n="planFreeTitle">Free</strong>
             <div class="price-amount" data-i18n="planFreePrice">$0</div>
             <div class="price-period" data-i18n="planFreePeriod">永久無料・ログイン不要</div>
-            <ul id="freeFeaturesList" class="feature-list">
-              <li>1ファイル・最大300行まで処理</li>
-              <li>Shift-JIS / UTF-8 / EUC-JP 自動判別修復</li>
-              <li>Mac濁点分離（NFD→NFC）修復・基本整形</li>
-              <li>基本PIIマスク（メール/電話/カード/APIキー）</li>
-              <li>UTF-8 BOM CSV ＆ AI用Markdownコピー</li>
-            </ul>
+            <ul id="freeFeaturesList" class="feature-list"></ul>
           </div>
         </div>
 
@@ -349,13 +496,7 @@
             <strong data-i18n="planProMonthlyTitle">Pro 月額</strong>
             <div class="price-amount" data-i18n="planProMonthlyPrice">$7</div>
             <div class="price-period" data-i18n="planProMonthlyPeriod">/ 月（いつでも解約可能・最大3端末）</div>
-            <ul id="proMonthlyFeaturesList" class="feature-list">
-              <li>行数・複数ファイル一括処理 無制限</li>
-              <li>日本実務PII（金額・インボイスT+13桁・住所・社名/〇〇様）</li>
-              <li>一貫ダミー置換＆ローカル対応表ワンクリック可逆復元</li>
-              <li>先頭ゼロ落ち防止ネイティブ .xlsx ＆ CP932出力</li>
-              <li>あいまい名寄せ・重複統合＆変換レシピ保存</li>
-            </ul>
+            <ul id="proMonthlyFeaturesList" class="feature-list"></ul>
           </div>
           <a id="buyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="btnBuyMonthly">月額 $7 でProを開始（Polar）</a>
         </div>
@@ -365,18 +506,26 @@
             <strong data-i18n="planProLifeTitle">Pro 買い切り</strong>
             <div class="price-amount" data-i18n="planProLifePrice">$39</div>
             <div class="price-period" data-i18n="planProLifePeriod">買い切り（追加費用なし・最大3端末）</div>
-            <ul id="proLifeFeaturesList" class="feature-list">
-              <li>Pro 月額の全機能を買い切りで永続利用</li>
-              <li>最大3端末までライセンス認証・解除が可能</li>
-              <li>100%ブラウザローカル処理・外部Cookieゼロ</li>
-              <li>変換レシピの保存・再利用</li>
-            </ul>
+            <ul id="proLifeFeaturesList" class="feature-list"></ul>
           </div>
           <div class="price-actions-col">
             <a id="buyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro" data-i18n="btnBuyLifetime">買い切り $39 でProを購入（Polar）</a>
             <button id="pricingLicenseBtn" type="button" class="btn btn-sm" data-i18n="btnOpenLicense">購入済みライセンスキーを入力</button>
           </div>
         </div>
+      </div>
+
+      <div class="comparison-card">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th data-i18n="cmpColFeature">機能比較</th>
+              <th data-i18n="cmpColFree">Free ($0)</th>
+              <th data-i18n="cmpColPro">Pro ($7/月・$39買い切り)</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -408,14 +557,26 @@
     </div>
   </div>
 
-  <!-- License Modal -->
+  <!-- Dual-Purpose Pro Upgrade + License Activation Modal -->
   <div id="licenseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 data-i18n="licenseModalTitle">CellCloak Pro ライセンス管理</h3>
+        <h3 data-i18n="licenseModalTitle">CellCloak Pro アップグレード ＆ ライセンス管理</h3>
         <button id="closeLicenseModalBtn" type="button" class="close-btn" aria-label="Close">&times;</button>
       </div>
+
       <div id="licenseStatusBanner" class="alert-banner info"></div>
+
+      <div id="modalUpgradeBox" class="modal-upgrade-box">
+        <p class="modal-upgrade-lead" data-i18n="licenseUpgradeLead">行数・ファイル無制限、日本実務PII一貫ダミー置換＆可逆復元、先頭ゼロ保持 .xlsx、CP932出力、あいまい名寄せがすべて解放されます（最大3端末）。</p>
+        <div class="modal-buy-row">
+          <a id="modalBuyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="btnBuyMonthly">月額 $7 でProを開始（Polar）</a>
+          <a id="modalBuyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro btn-sm" data-i18n="btnBuyLifetime">買い切り $39 でProを購入（Polar）</a>
+        </div>
+      </div>
+
+      <hr class="modal-divider">
+
       <div class="field-row">
         <label for="licenseKeyInput" class="field-label" data-i18n="licenseKeyLabel">Polar ライセンスキー</label>
         <input id="licenseKeyInput" type="text" class="text-input" autocomplete="off" spellcheck="false" data-i18n-placeholder="licenseKeyPlaceholder" placeholder="CCLK-XXXX-XXXX-XXXX">

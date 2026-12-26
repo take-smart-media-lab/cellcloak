@@ -78,4 +78,25 @@ describe('Security, Privacy & Legal Static Compliance', () => {
       assert.equal(/mask\s*sheet/i.test(content), false, `Old colliding brand name found in ${file}`);
     }
   });
+
+  it('verifies every DOM ID in app.js exists in index.html and every data-i18n key exists in both JA & EN', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+    const i18n = require('../public/lib/i18n.js');
+
+    const idsInApp = [...new Set([...app.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]))];
+    const missingIds = idsInApp.filter((id) => !html.includes(`id="${id}"`));
+    assert.deepEqual(missingIds, [], `Missing DOM IDs in index.html: ${missingIds.join(', ')}`);
+
+    const i18nKeys = [
+      ...new Set([
+        ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
+        ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((m) => m[1]),
+      ]),
+    ];
+    for (const key of i18nKeys) {
+      assert.ok(i18n.MESSAGES.ja[key] !== undefined, `Missing JA i18n key: ${key}`);
+      assert.ok(i18n.MESSAGES.en[key] !== undefined, `Missing EN i18n key: ${key}`);
+    }
+  });
 });

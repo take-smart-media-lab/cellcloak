@@ -1,5 +1,5 @@
 /**
- * CellCloak Main Browser Controller
+ * CellCloak Main Browser Controller (Top-Down 3-Step Studio)
  *
  * Security invariants:
  * - Zero file or table contents ever leave the browser.
@@ -16,6 +16,7 @@
   const XlsxWriter = window.CellCloakXlsxWriter;
   const XlsxReader = window.CellCloakXlsxReader;
   const Cleaner = window.CellCloakCleaner;
+  const Detector = window.CellCloakDetector;
   const Pseudonymizer = window.CellCloakPseudonymizer;
   const Recipes = window.CellCloakRecipes;
   const License = window.CellCloakLicense;
@@ -42,6 +43,15 @@
         '100%ブラウザローカル処理・外部Cookieゼロ',
         '変換レシピの保存・再利用',
       ],
+      comparison: [
+        ['ファイル数・データ行数', '1ファイル・最大300行', '複数ファイル一括・無制限'],
+        ['文字化け・Mac濁点(NFD→NFC)修復', '対応（Shift-JIS / UTF-8 / EUC-JP）', '対応 + CP932(Shift-JIS)出力'],
+        ['先頭ゼロ落ち防止 .xlsx 出力', '非対応（UTF-8 BOM CSVのみ）', '対応（明示的文字列書式）'],
+        ['あいまい名寄せ（株式会社/(株)/㈱統合）', '非対応', '対応（統合・削除・マーク列）'],
+        ['PII（個人情報）検出範囲', '基本4種（メール/電話/カード/APIキー）', '日本実務フル（金額/T+13桁/住所/社名・様/カスタム）'],
+        ['AI向け一貫ダミー置換 ＆ 1クリック可逆復元', '固定マスクのみ（復元不可）', '対応（テキスト・CSV・XLSX可逆復元）'],
+        ['変換レシピ（プリセット）保存', '組み込みプリセットのみ', 'カスタム保存・再利用 無制限'],
+      ],
     },
     en: {
       free: [
@@ -64,17 +74,39 @@
         '100% browser-local processing · Zero tracking cookies',
         'Reusable local transform recipes',
       ],
+      comparison: [
+        ['Files & Row Limit', '1 file · up to 300 rows', 'Unlimited multi-file batch & rows'],
+        ['Mojibake & macOS NFD Repair', 'Shift-JIS / UTF-8 / EUC-JP decode', 'All + CP932 (Shift-JIS) CSV export'],
+        ['Leading-Zero-Safe .xlsx Export', 'UTF-8 BOM CSV only', 'Native .xlsx with text-locked zeros'],
+        ['Fuzzy Deduplication (Nayose)', '—', 'Merge / Remove / Mark duplicates'],
+        ['PII Detection Scope', 'Basic 4 (Email/Phone/Card/Secrets)', 'Full JP Business (Money/T+13/Address/Org/Custom)'],
+        ['Consistent Dummy & 1-Click Restore', 'Fixed redaction only', 'Full round-trip Text / CSV / XLSX restore'],
+        ['Transform Recipes', 'Built-in only', 'Save & reuse unlimited custom recipes'],
+      ],
     },
+  };
+
+  const DEMO_RESTORE_VAULT = {
+    version: 1,
+    product: 'CellCloak',
+    entries: [
+      { token: '会社_001', original: '株式会社山田商事', category: 'jpOrgName' },
+      { token: '人物_001様', original: '田中太郎様', category: 'jpPerson' },
+      { token: '[金額_001]', original: '¥1,250,000', category: 'money' },
+      { token: 'T0000000000001', original: 'T1234567890123', category: 'invoice' },
+      { token: 'user_001@example.invalid', original: 'taro.tanaka@yamada-shoji.co.jp', category: 'email' },
+    ],
   };
 
   const state = {
     locale: I18n.detectLocale(),
     isPro: false,
     activeTab: 'clean',
-    // Loaded source files: [{ id, name, type: 'csv'|'xlsx', rawBytes, forcedEncoding, detectedEncoding, sheets, activeSheetIndex, rawGrid }]
+    purpose: 'ai', // 'fix' | 'ai' | 'nayose'
+    previewMode: 'diff', // 'diff' | 'after' | 'before'
+    isRestoreDemo: false,
     files: [],
     activeFileId: null,
-    // Processed outputs synced with files: Map<fileId, { rawGrid, outputGrid, cleanStats, piiHits, cellDiffSet }>
     processed: new Map(),
     dedupColumns: new Set(),
     sessionVault: null,
@@ -82,7 +114,6 @@
     toastTimer: null,
   };
 
-  // ---- DOM helpers ----
   const $ = (id) => document.getElementById(id);
 
   function t(key, params) {
@@ -124,6 +155,10 @@
     return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
   }
 
+  function visualizeNfdMarks(str) {
+    return String(str || '').replace(/\u3099/g, '゛').replace(/\u309a/g, '゜');
+  }
+
   // ---- i18n Rendering ----
   function renderFeatureList(ulId, items) {
     const ul = $(ulId);
@@ -133,6 +168,26 @@
       const li = document.createElement('li');
       li.textContent = text;
       ul.appendChild(li);
+    }
+  }
+
+  function renderComparisonTable(rows) {
+    const tbody = $('comparisonBody');
+    if (!tbody) return;
+    tbody.textContent = '';
+    for (const [feat, freeVal, proVal] of rows) {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.textContent = feat;
+      const td2 = document.createElement('td');
+      td2.textContent = freeVal;
+      const td3 = document.createElement('td');
+      td3.className = 'cmp-pro';
+      td3.textContent = proVal;
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tbody.appendChild(tr);
     }
   }
 
@@ -154,13 +209,14 @@
     renderFeatureList('freeFeaturesList', pf.free);
     renderFeatureList('proMonthlyFeaturesList', pf.monthly);
     renderFeatureList('proLifeFeaturesList', pf.life);
+    renderComparisonTable(pf.comparison);
 
     updatePlanUI();
+    updatePurposeNotice();
     renderRecipeSelect();
+    updateAdvancedSummaryBadge();
     updateVaultStatusUI();
-    if (state.files.length > 0) {
-      renderActiveFilePreview();
-    }
+    renderActiveFilePreview();
   }
 
   function setLocale(next) {
@@ -178,12 +234,18 @@
     badge.textContent = state.isPro ? t('navPlanPro') : t('navPlanFree');
     badge.classList.toggle('is-pro', state.isPro);
 
-    const statusBanner = $('licenseStatusBanner');
-    statusBanner.textContent = state.isPro ? t('licenseStatusPro') : t('licenseStatusFree');
+    $('licenseStatusBanner').textContent = state.isPro ? t('licenseStatusPro') : t('licenseStatusFree');
     $('deactivateLicenseBtn').classList.toggle('hidden', !state.isPro);
+    $('modalUpgradeBox').classList.toggle('hidden', state.isPro);
 
-    if (Config.CHECKOUT_URL_MONTHLY) $('buyMonthlyLink').href = Config.CHECKOUT_URL_MONTHLY;
-    if (Config.CHECKOUT_URL_LIFETIME) $('buyLifetimeLink').href = Config.CHECKOUT_URL_LIFETIME;
+    if (Config.CHECKOUT_URL_MONTHLY) {
+      $('buyMonthlyLink').href = Config.CHECKOUT_URL_MONTHLY;
+      $('modalBuyMonthlyLink').href = Config.CHECKOUT_URL_MONTHLY;
+    }
+    if (Config.CHECKOUT_URL_LIFETIME) {
+      $('buyLifetimeLink').href = Config.CHECKOUT_URL_LIFETIME;
+      $('modalBuyLifetimeLink').href = Config.CHECKOUT_URL_LIFETIME;
+    }
   }
 
   function requireProOrPrompt() {
@@ -231,7 +293,7 @@
         updatePlanUI();
         closeLicenseModal();
         showToast(t('activateSuccess'));
-        if (state.files.length > 0) processAllFiles();
+        selectPurpose(state.purpose, { loadSample: false, scroll: false });
       } else {
         feedback.textContent = mapLicenseError(res.error);
         feedback.classList.remove('hidden');
@@ -248,7 +310,6 @@
       const res = await License.deactivateLicense();
       state.isPro = false;
       $('licenseKeyInput').value = '';
-      // Enforce Free limits immediately if Pro-only toggles were active
       enforceFreeControls();
       updatePlanUI();
       showToast(res && res.remoteDeactivated === false ? t('deactivateRemoteWarn') : t('deactivateSuccess'), 5000);
@@ -258,10 +319,21 @@
     }
   }
 
+  function syncToolbarVisibility() {
+    const dedupOn = $('optDedupEnable').checked;
+    $('dedupModeSelect').classList.toggle('hidden', !dedupOn);
+    $('dedupControls').classList.toggle('hidden', !dedupOn);
+    $('dedupOffNote').classList.toggle('hidden', dedupOn);
+
+    const piiOn = $('optPiiEnable').checked;
+    $('piiModeSelect').classList.toggle('hidden', !piiOn);
+    $('piiControls').classList.toggle('hidden', !piiOn);
+    $('piiOffNote').classList.toggle('hidden', piiOn);
+  }
+
   function enforceFreeControls() {
     if (state.isPro) return;
     $('optDedupEnable').checked = false;
-    $('dedupControls').classList.add('hidden');
     $('piiModeSelect').value = 'mask';
     $('catInvoice').checked = false;
     $('catMoney').checked = false;
@@ -273,11 +345,124 @@
       state.files = state.files.slice(0, 1);
       state.activeFileId = state.files[0].id;
     }
+    syncToolbarVisibility();
+    updatePurposeNotice();
   }
 
-  // ---- Sample Data (Realistic Messy Japanese Business CSV with Shift-JIS & macOS NFD) ----
+  // ---- Purpose-First 1-Click Mode Selection ----
+  function updatePurposeNotice() {
+    const banner = $('purposeNoticeBanner');
+    if (state.isPro) {
+      banner.classList.add('hidden');
+      return;
+    }
+    if (state.purpose === 'ai') {
+      banner.textContent = t('purposeNoticeAiFree');
+      banner.classList.remove('hidden');
+    } else if (state.purpose === 'nayose') {
+      banner.textContent = t('purposeNoticeNayoseFree');
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function highlightPrimaryExportForPurpose() {
+    const utfBtn = $('exportUtf8BomBtn');
+    const mdBtn = $('copyMarkdownBtn');
+    if (state.purpose === 'ai') {
+      mdBtn.classList.add('btn-primary');
+      utfBtn.classList.remove('btn-primary');
+    } else {
+      utfBtn.classList.add('btn-primary');
+      mdBtn.classList.remove('btn-primary');
+    }
+  }
+
+  function selectPurpose(purpose, opts) {
+    const options = opts || {};
+    state.purpose = purpose;
+    const cards = [
+      ['fix', $('purposeCardFix')],
+      ['ai', $('purposeCardAi')],
+      ['nayose', $('purposeCardNayose')],
+    ];
+    for (const [id, el] of cards) {
+      const isActive = id === purpose;
+      el.classList.toggle('active', isActive);
+      el.setAttribute('aria-checked', String(isActive));
+    }
+
+    if (purpose === 'fix') {
+      applySettingsToForm({
+        repairNfd: true,
+        trimWhitespace: true,
+        removeEmptyRows: true,
+        normalizeFullWidthAlnum: false,
+        dedupEnabled: false,
+        piiEnabled: false,
+        piiMode: 'mask',
+      });
+    } else if (purpose === 'ai') {
+      applySettingsToForm({
+        repairNfd: true,
+        trimWhitespace: true,
+        removeEmptyRows: true,
+        normalizeFullWidthAlnum: false,
+        dedupEnabled: false,
+        piiEnabled: true,
+        piiMode: state.isPro ? 'dummy' : 'mask',
+        useHeaderHints: state.isPro,
+        categories: {
+          email: true,
+          phone: true,
+          card: true,
+          secrets: true,
+          invoice: state.isPro,
+          money: state.isPro,
+          postal: state.isPro,
+          jpOrgName: state.isPro,
+        },
+      });
+    } else if (purpose === 'nayose') {
+      applySettingsToForm({
+        repairNfd: true,
+        trimWhitespace: true,
+        removeEmptyRows: true,
+        normalizeFullWidthAlnum: true,
+        dedupEnabled: state.isPro,
+        dedupMode: 'merge',
+        piiEnabled: false,
+      });
+    }
+
+    highlightPrimaryExportForPurpose();
+    updatePurposeNotice();
+
+    if (options.loadSample) {
+      const sample = buildSampleFileItem();
+      state.files = [sample];
+      state.activeFileId = sample.id;
+      // For Nayose sample demo, key on Company Code + Company Name columns (0, 1) so Row 2 cleanly merges into Row 1!
+      state.dedupColumns = purpose === 'nayose' ? new Set([0, 1]) : new Set();
+      renderFileQueue();
+      renderSheetAndEncodingControls();
+      setPreviewMode('diff');
+    }
+
+    if (state.files.length > 0) {
+      processAllFiles();
+    } else {
+      updateAdvancedSummaryBadge();
+    }
+
+    if (options.scroll && $('step2Section')) {
+      $('step2Section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // ---- Sample Data (Realistic Messy Japanese Business CSV with macOS NFD & Leading Zeros) ----
   function buildSampleFileItem() {
-    // Include genuine macOS NFD decomposed dakuten (ハ\u3099, カ\u3099, タ\u3099) & Shift-JIS bytes!
     const sampleCsv = [
       '取引先コード,取引先名,担当者,メールアドレス,電話番号,郵便番号,住所,インボイス番号,請求金額,備考',
       '00101,株式会社山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,090-1234-5678,012-3456,東京都千代田区丸の内1-1-1,T1234567890123,"¥1,250,000",ハ\u3099ックアッフ\u309a完了・定期請求',
@@ -288,8 +473,6 @@
       '00104,有限会社ミライ企画,高橋健太様,kenta@mirai-kikaku.co.jp,0120-123-456,460-0008,愛知県名古屋市中区栄3-5-1,T5555666677778,85万円,カ\u3099イト\u3099作成・先頭ゼロ社員番号テスト',
     ].join('\r\n');
 
-    // Encode sample as CP932 (Wait: NFD combining marks are not in CP932, so keep UTF-8 bytes
-    // so both NFD repair and all Japanese PII features shine in the sample!)
     const bytes = Encoding.encodeUtf8(sampleCsv);
     const parsed = Csv.parseCsv(sampleCsv);
     return {
@@ -359,11 +542,7 @@
 
     if (loadedItems.length === 0) return;
 
-    if (!state.isPro) {
-      state.files = [loadedItems[0]];
-    } else {
-      state.files = [...state.files, ...loadedItems].slice(0, 50);
-    }
+    state.files = state.isPro ? [...state.files, ...loadedItems].slice(0, 50) : [loadedItems[0]];
     state.activeFileId = loadedItems[0].id;
     state.dedupColumns.clear();
     renderFileQueue();
@@ -402,6 +581,8 @@
   function renderFileQueue() {
     const container = $('fileQueue');
     container.textContent = '';
+    $('clearFilesBtn').classList.toggle('hidden', state.files.length === 0);
+
     for (const f of state.files) {
       const chip = document.createElement('div');
       chip.className = 'file-chip' + (f.id === state.activeFileId ? ' active' : '');
@@ -415,7 +596,6 @@
       });
 
       const nameSpan = document.createElement('span');
-      nameSpan.className = 'file-chip-name';
       nameSpan.textContent = f.name;
 
       const metaSpan = document.createElement('span');
@@ -479,7 +659,7 @@
     });
   }
 
-  // ---- Pipeline Settings Snapshot ----
+  // ---- Pipeline Settings ----
   function readCurrentSettings() {
     const pro = state.isPro;
     const customTermsText = pro ? $('customTermsInput').value : '';
@@ -525,10 +705,8 @@
     $('optRemoveEmpty').checked = s.removeEmptyRows !== false;
     $('optHalfWidth').checked = Boolean(s.normalizeFullWidthAlnum);
     $('optDedupEnable').checked = state.isPro && Boolean(s.dedupEnabled);
-    $('dedupControls').classList.toggle('hidden', !$('optDedupEnable').checked);
     $('dedupModeSelect').value = s.dedupMode || 'merge';
     $('optPiiEnable').checked = Boolean(s.piiEnabled);
-    $('piiControls').classList.toggle('hidden', !$('optPiiEnable').checked);
     $('piiModeSelect').value = state.isPro && s.piiMode === 'dummy' ? 'dummy' : 'mask';
     $('optHeaderHints').checked = state.isPro && Boolean(s.useHeaderHints);
     $('customTermsInput').value = state.isPro ? (s.customTermsText || '') : '';
@@ -542,14 +720,98 @@
     $('catMoney').checked = state.isPro && Boolean(c.money);
     $('catPostal').checked = state.isPro && Boolean(c.postal);
     $('catJpOrg').checked = state.isPro && Boolean(c.jpOrgName);
+    syncToolbarVisibility();
   }
 
-  // ---- Core Processing Pipeline (Shared Pseudonymizer Session Across Multi-File Batch!) ----
+  function updateAdvancedSummaryBadge() {
+    const badge = $('advancedActiveSummary');
+    if (!badge) return;
+    const active = getActiveFile();
+    const s = readCurrentSettings();
+    const enabledCats = Object.values(s.categories).filter(Boolean).length;
+    const parts = [];
+    if (active) parts.push(active.detectedEncoding.toUpperCase());
+    if (s.piiEnabled) parts.push(`PII ${enabledCats}/9`);
+    if (s.dedupEnabled) parts.push(`Dedup:${s.dedupMode}`);
+    if (s.formulaGuard) parts.push('FormulaGuard');
+    badge.textContent = parts.join(' · ');
+  }
+
+  // ---- Lightweight Read-Only Pro Opportunity Diagnostics (for Free users) ----
+  function computeProDiagnostics(grid, hasHeader) {
+    const startRow = hasHeader ? 1 : 0;
+    const limit = Math.min(grid.length, startRow + 300);
+    const leadingZeroCols = new Set();
+    let jpPiiCount = 0;
+
+    // Check leading zeros & Japan business PII on sample window
+    const jpCats = { email: false, phone: false, card: false, secrets: false, invoice: true, money: true, postal: true, jpOrgName: true, custom: false };
+    const corpKeys = new Map();
+    let dupCandidates = 0;
+
+    for (let r = startRow; r < limit; r++) {
+      const row = grid[r] || [];
+      for (let c = 0; c < row.length; c++) {
+        const val = String(row[c] || '').trim();
+        if (!val) continue;
+        if (/^0\d{2,}$/.test(val) || /^0\d{2,3}-\d{4}$/.test(val)) {
+          leadingZeroCols.add(c);
+        }
+        const hits = Detector.findMatches(val, { categories: jpCats });
+        jpPiiCount += hits.length;
+      }
+      // Simple fuzzy key check on first 2 non-empty cells for company dedup signal
+      const candidateCell = row.find((cell) => /(?:株式会社|合同会社|有限会社|[(（]株[)）]|㈱)/i.test(String(cell || '')));
+      if (candidateCell) {
+        const key = Cleaner.buildFuzzyKey(candidateCell, { normalizeCorp: true, normalizeKana: true });
+        if (key) {
+          if (corpKeys.has(key)) dupCandidates++;
+          else corpKeys.set(key, true);
+        }
+      }
+    }
+
+    return {
+      leadingZeroCols: leadingZeroCols.size,
+      jpPiiCount,
+      dupCandidates,
+    };
+  }
+
+  function renderProDiagnostics(diag) {
+    const bar = $('proDiagnosticsBar');
+    bar.textContent = '';
+    if (state.isPro || !diag) {
+      bar.classList.add('hidden');
+      return;
+    }
+
+    const chips = [];
+    if (diag.leadingZeroCols > 0) chips.push(t('diagLeadingZeros', { count: diag.leadingZeroCols }));
+    if (diag.jpPiiCount > 0) chips.push(t('diagJpPii', { count: diag.jpPiiCount }));
+    if (diag.dupCandidates > 0) chips.push(t('diagDupCandidates', { count: diag.dupCandidates }));
+
+    if (chips.length === 0) {
+      bar.classList.add('hidden');
+      return;
+    }
+
+    for (const label of chips) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diag-chip';
+      btn.textContent = `★ ${label}`;
+      btn.addEventListener('click', openLicenseModal);
+      bar.appendChild(btn);
+    }
+    bar.classList.remove('hidden');
+  }
+
+  // ---- Core Processing Pipeline ----
   function processAllFiles() {
     state.processed.clear();
     const settings = readCurrentSettings();
 
-    // Shared session guarantees consistent dummy tokens across multiple files in a Pro batch!
     const pseudoSession = settings.piiEnabled
       ? Pseudonymizer.createSession({
           locale: state.locale,
@@ -577,8 +839,18 @@
 
       let outputGrid = cleanResult.grid;
       let piiHits = 0;
-      // Start with exact cell changes tracked by Cleaner (survives empty-row removal & deduplication!)
-      const cellDiffSet = new Set(cleanResult.changedCells || []);
+      const cellDiffMap = new Map();
+
+      if (cleanResult.cellBeforeMap) {
+        for (const [key, beforeVal] of cleanResult.cellBeforeMap.entries()) {
+          const [rStr, cStr] = key.split(':');
+          const r = Number(rStr);
+          const c = Number(cStr);
+          const afterVal = (cleanResult.grid[r] && cleanResult.grid[r][c]) || '';
+          const isNfd = /[\u3099\u309a]/.test(beforeVal);
+          cellDiffMap.set(key, { before: beforeVal, after: afterVal, kind: 'clean', isNfd });
+        }
+      }
 
       if (pseudoSession) {
         const piiResult = pseudoSession.transformGrid(cleanResult.grid, {
@@ -590,15 +862,27 @@
         outputGrid = piiResult.grid;
         piiHits = piiResult.totalHits;
         for (const item of piiResult.cellHits) {
-          cellDiffSet.add(`${item.row}:${item.col}`);
+          const key = `${item.row}:${item.col}`;
+          const prevClean = cellDiffMap.get(key);
+          const beforeVal = prevClean ? prevClean.before : (cleanResult.grid[item.row][item.col] || '');
+          const afterVal = outputGrid[item.row][item.col] || '';
+          cellDiffMap.set(key, {
+            before: beforeVal,
+            after: afterVal,
+            kind: prevClean ? 'both' : 'pii',
+            isNfd: Boolean(prevClean && prevClean.isNfd),
+          });
         }
       }
+
+      const diagnostics = !state.isPro ? computeProDiagnostics(cleanResult.grid, settings.hasHeader) : null;
 
       state.processed.set(file.id, {
         outputGrid,
         cleanStats: cleanResult.stats,
         piiHits,
-        cellDiffSet,
+        cellDiffMap,
+        diagnostics,
       });
     }
 
@@ -609,12 +893,29 @@
       state.sessionVault = null;
     }
 
+    updateBreadcrumbs();
+    updateAdvancedSummaryBadge();
     renderDedupColumnPills();
     renderActiveFilePreview();
     updateVaultStatusUI();
   }
 
-  // ---- Safe Preview Table Rendering (Zero innerHTML) ----
+  function updateBreadcrumbs() {
+    const hasFiles = state.files.length > 0;
+    $('crumbStep1').classList.toggle('is-active', !hasFiles);
+    $('crumbStep2').classList.toggle('is-active', hasFiles);
+    $('crumbStep3').classList.toggle('is-active', hasFiles);
+  }
+
+  function setPreviewMode(mode) {
+    state.previewMode = mode;
+    $('viewDiffBtn').classList.toggle('active', mode === 'diff');
+    $('viewAfterBtn').classList.toggle('active', mode === 'after');
+    $('viewBeforeBtn').classList.toggle('active', mode === 'before');
+    renderActiveFilePreview();
+  }
+
+  // ---- Safe Preview Table Rendering (Zero innerHTML, Inline Before->After Diff Chips) ----
   function renderActiveFilePreview() {
     const active = getActiveFile();
     const tableContainer = $('tableContainer');
@@ -643,18 +944,33 @@
       $('statNfd').textContent = '0';
       $('statDedup').textContent = '0';
       $('statPii').textContent = '0';
+      renderProDiagnostics(null);
       freeBanner.classList.add('hidden');
       previewCapNote.classList.add('hidden');
+
       tableContainer.textContent = '';
       const emptyDiv = document.createElement('div');
       emptyDiv.className = 'empty-state';
-      emptyDiv.textContent = t('previewEmpty');
+      const titleEl = document.createElement('div');
+      titleEl.className = 'empty-state-title';
+      titleEl.textContent = t('previewEmptyTitle');
+      const subEl = document.createElement('div');
+      subEl.className = 'empty-state-sub';
+      subEl.textContent = t('previewEmptySub');
+      const ctaBtn = document.createElement('button');
+      ctaBtn.type = 'button';
+      ctaBtn.className = 'btn btn-primary';
+      ctaBtn.textContent = t('heroCtaSample');
+      ctaBtn.addEventListener('click', () => selectPurpose(state.purpose, { loadSample: true, scroll: false }));
+      emptyDiv.appendChild(titleEl);
+      emptyDiv.appendChild(subEl);
+      emptyDiv.appendChild(ctaBtn);
       tableContainer.appendChild(emptyDiv);
       return;
     }
 
     const res = state.processed.get(active.id);
-    const grid = res.outputGrid;
+    const grid = state.previewMode === 'before' ? active.rawGrid : res.outputGrid;
     const stats = res.cleanStats;
 
     $('statEncoding').textContent = active.detectedEncoding.toUpperCase();
@@ -662,6 +978,8 @@
     $('statNfd').textContent = String(stats.nfdRepaired);
     $('statDedup').textContent = String(stats.duplicatesFound);
     $('statPii').textContent = String(res.piiHits);
+
+    renderProDiagnostics(res.diagnostics);
 
     if (stats.truncatedByFreeLimit) {
       freeBanner.textContent = t('freeRowLimitBanner', { total: stats.totalRowsBeforeLimit });
@@ -672,6 +990,7 @@
 
     const hasHeader = $('optHasHeader').checked;
     const highlight = $('optHighlightDiff').checked;
+    const changedOnly = $('optChangedRowsOnly').checked && state.previewMode !== 'before';
     const query = ($('searchInput').value || '').trim().toLowerCase();
 
     const headerRow = hasHeader && grid.length > 0 ? grid[0] : null;
@@ -703,6 +1022,16 @@
 
     for (let r = bodyStart; r < grid.length; r++) {
       const row = grid[r];
+      if (changedOnly) {
+        let rowHasDiff = false;
+        for (let c = 0; c < row.length; c++) {
+          if (res.cellDiffMap.has(`${r}:${c}`)) {
+            rowHasDiff = true;
+            break;
+          }
+        }
+        if (!rowHasDiff) continue;
+      }
       if (query) {
         const matches = row.some((c) => String(c).toLowerCase().includes(query));
         if (!matches) continue;
@@ -719,10 +1048,46 @@
       for (let c = 0; c < row.length; c++) {
         const td = document.createElement('td');
         const val = row[c];
-        td.textContent = val;
-        td.title = val;
-        if (highlight && res.cellDiffSet.has(`${r}:${c}`)) {
-          td.classList.add('cell-changed');
+        const diff = state.previewMode !== 'before' ? res.cellDiffMap.get(`${r}:${c}`) : null;
+
+        if (diff && state.previewMode === 'diff') {
+          td.classList.add(diff.kind === 'clean' ? 'cell-repaired' : 'cell-changed');
+          const wrap = document.createElement('span');
+          wrap.className = 'cell-diff-wrap';
+
+          if (diff.isNfd) {
+            const badge = document.createElement('span');
+            badge.className = 'diff-micro-tag';
+            badge.textContent = t('nfdBadge');
+            wrap.appendChild(badge);
+          }
+
+          if (diff.before) {
+            const beforeSpan = document.createElement('span');
+            beforeSpan.className = 'diff-before';
+            const displayBefore = diff.isNfd ? visualizeNfdMarks(diff.before) : diff.before;
+            beforeSpan.textContent = displayBefore.length > 28 ? displayBefore.slice(0, 26) + '…' : displayBefore;
+            wrap.appendChild(beforeSpan);
+
+            const arrowSpan = document.createElement('span');
+            arrowSpan.className = 'diff-arrow';
+            arrowSpan.textContent = '→';
+            wrap.appendChild(arrowSpan);
+          }
+
+          const afterSpan = document.createElement('span');
+          afterSpan.className = 'diff-after';
+          afterSpan.textContent = val;
+          wrap.appendChild(afterSpan);
+
+          td.title = `${diff.before || '(blank)'} → ${val}`;
+          td.appendChild(wrap);
+        } else {
+          td.textContent = val;
+          td.title = val;
+          if (highlight && diff) {
+            td.classList.add(diff.kind === 'clean' ? 'cell-repaired' : 'cell-changed');
+          }
         }
         tr.appendChild(td);
       }
@@ -742,11 +1107,8 @@
     if (!active) return;
     const res = state.processed.get(active.id);
     if (!res) return;
-    const csvStr = Csv.stringifyCsv(res.outputGrid, {
-      formulaGuard: $('optFormulaGuard').checked,
-    });
-    const bytes = Encoding.encodeUtf8Bom(csvStr);
-    triggerDownload(bytes, `${baseNameWithoutExt(active.name)}_clean_utf8.csv`, 'text/csv;charset=utf-8');
+    const csvStr = Csv.stringifyCsv(res.outputGrid, { formulaGuard: $('optFormulaGuard').checked });
+    triggerDownload(Encoding.encodeUtf8Bom(csvStr), `${baseNameWithoutExt(active.name)}_clean_utf8.csv`, 'text/csv;charset=utf-8');
   }
 
   async function handleCopyMarkdown() {
@@ -800,9 +1162,7 @@
     if (!active) return;
     const res = state.processed.get(active.id);
     if (!res) return;
-    const csvStr = Csv.stringifyCsv(res.outputGrid, {
-      formulaGuard: $('optFormulaGuard').checked,
-    });
+    const csvStr = Csv.stringifyCsv(res.outputGrid, { formulaGuard: $('optFormulaGuard').checked });
     const encoded = Encoding.encodeCp932(csvStr);
     if (encoded.unmappableCount > 0) {
       showToast(t('cp932Warning', { count: encoded.unmappableCount }), 5000);
@@ -830,15 +1190,17 @@
     });
 
     if (entries.length === 0) return;
-    const zipBytes = XlsxWriter.buildZip(entries);
-    triggerDownload(zipBytes, `cellcloak_batch_${todayStamp()}.zip`, 'application/zip');
+    triggerDownload(XlsxWriter.buildZip(entries), `cellcloak_batch_${todayStamp()}.zip`, 'application/zip');
   }
 
   function handleDownloadVault() {
     if (!requireProOrPrompt()) return;
     if (!state.sessionVault) return;
-    const jsonStr = JSON.stringify(state.sessionVault, null, 2);
-    triggerDownload(Encoding.encodeUtf8(jsonStr), `cellcloak-mapping-${todayStamp()}.json`, 'application/json;charset=utf-8');
+    triggerDownload(
+      Encoding.encodeUtf8(JSON.stringify(state.sessionVault, null, 2)),
+      `cellcloak-mapping-${todayStamp()}.json`,
+      'application/json;charset=utf-8'
+    );
   }
 
   // ---- Recipes ----
@@ -867,9 +1229,7 @@
   }
 
   function updateDeleteRecipeBtn() {
-    const id = $('recipeSelect').value;
-    const isCustom = id.startsWith('custom-');
-    $('deleteRecipeBtn').classList.toggle('hidden', !isCustom);
+    $('deleteRecipeBtn').classList.toggle('hidden', !$('recipeSelect').value.startsWith('custom-'));
   }
 
   function handleApplyRecipe() {
@@ -901,23 +1261,77 @@
     renderRecipeSelect();
   }
 
-  // ---- Reversible Restore Tab (Pro) ----
+  // ---- Reversible Restore Studio ----
   function getActiveVault() {
     return state.importedVault || state.sessionVault || null;
+  }
+
+  function renderMappingChips(vault, isDemo) {
+    const strip = $('vaultMappingPreview');
+    strip.textContent = '';
+    if (!vault || !Array.isArray(vault.entries) || vault.entries.length === 0) {
+      strip.classList.add('hidden');
+      return;
+    }
+    if (isDemo) {
+      const demoTag = document.createElement('span');
+      demoTag.className = 'pro-tag';
+      demoTag.textContent = 'DEMO';
+      strip.appendChild(demoTag);
+    }
+    for (const item of vault.entries.slice(0, 8)) {
+      const chip = document.createElement('span');
+      chip.className = 'mapping-chip';
+      chip.textContent = `${item.token} ↔ ${item.original}`;
+      strip.appendChild(chip);
+    }
+    strip.classList.remove('hidden');
   }
 
   function updateVaultStatusUI() {
     const el = $('vaultStatusText');
     const vault = getActiveVault();
     if (vault && Array.isArray(vault.entries) && vault.entries.length > 0) {
+      state.isRestoreDemo = false;
       el.textContent = t('vaultStatusActive', { count: vault.entries.length });
+      renderMappingChips(vault, false);
+    } else if (state.isRestoreDemo) {
+      el.textContent = t('vaultStatusDemo');
+      renderMappingChips(DEMO_RESTORE_VAULT, true);
     } else {
       el.textContent = t('vaultStatusEmpty');
+      renderMappingChips(null, false);
     }
+  }
+
+  function handleTryRestoreSample() {
+    const activeVault = state.isPro ? getActiveVault() : null;
+    const vaultToUse = activeVault || DEMO_RESTORE_VAULT;
+    const isDemo = !activeVault;
+
+    const sampleAiText = state.locale === 'ja'
+      ? '【AI分析サマリー】\n今月の主要請求先である 会社_001（担当: 人物_001様 / 連絡先: user_001@example.invalid）への請求金額は [金額_001] です。\n適格請求書発行事業者番号 T0000000000001 の登録も確認済みのため、このまま経理承認へ進めて問題ありません。'
+      : '[AI Analysis Summary]\nPrimary invoice recipient 会社_001 (Contact: 人物_001様 / user_001@example.invalid) has an open balance of [金額_001].\nTax Registration T0000000000001 is verified and ready for accounting approval.';
+
+    $('restoreInput').value = sampleAiText;
+    const res = Pseudonymizer.restoreText(sampleAiText, vaultToUse);
+    $('restoreOutput').value = res.text;
+    $('copyRestoredBtn').disabled = !res.text;
+    $('downloadRestoredTxtBtn').disabled = !res.text;
+
+    state.isRestoreDemo = isDemo;
+    updateVaultStatusUI();
+    showToast(
+      isDemo
+        ? t('demoRestoredToast', { count: res.restoredCount })
+        : t('restoredToast', { count: res.restoredCount }),
+      4200
+    );
   }
 
   async function handleVaultFileSelected(file) {
     if (!file) return;
+    if (!requireProOrPrompt()) return;
     if (file.size > 10 * 1024 * 1024) {
       showToast(t('errVaultTooLarge'));
       return;
@@ -931,6 +1345,7 @@
         return;
       }
       state.importedVault = { version: 1, entries: check.entries, entryCount: check.entries.length };
+      state.isRestoreDemo = false;
       updateVaultStatusUI();
       showToast(t('vaultLoadedToast', { count: check.entries.length }));
     } catch (_e) {
@@ -945,8 +1360,7 @@
       showToast(t('vaultStatusEmpty'));
       return;
     }
-    const input = $('restoreInput').value;
-    const res = Pseudonymizer.restoreText(input, vault);
+    const res = Pseudonymizer.restoreText($('restoreInput').value, vault);
     $('restoreOutput').value = res.text;
     $('copyRestoredBtn').disabled = !res.text;
     $('downloadRestoredTxtBtn').disabled = !res.text;
@@ -1008,6 +1422,8 @@
     $('tabCleanBtn').setAttribute('aria-selected', String(isClean));
     $('tabRestoreBtn').classList.toggle('active', !isClean);
     $('tabRestoreBtn').setAttribute('aria-selected', String(!isClean));
+    $('step3ExportTabBtn').classList.toggle('active', isClean);
+    $('step3RestoreTabBtn').classList.toggle('active', !isClean);
     $('cleanWorkspace').classList.toggle('hidden', !isClean);
     $('restoreWorkspace').classList.toggle('hidden', isClean);
     if (!isClean) updateVaultStatusUI();
@@ -1018,9 +1434,43 @@
     $('langJaBtn').addEventListener('click', () => setLocale('ja'));
     $('langEnBtn').addEventListener('click', () => setLocale('en'));
 
+    // Hero interactive triggers
+    $('heroSampleBtn').addEventListener('click', () => selectPurpose('ai', { loadSample: true, scroll: true }));
+    $('heroUploadBtn').addEventListener('click', () => $('fileInput').click());
+    $('heroRowFix').addEventListener('click', () => selectPurpose('fix', { loadSample: true, scroll: true }));
+    $('heroRowZero').addEventListener('click', () => selectPurpose('fix', { loadSample: true, scroll: true }));
+    $('heroRowNayose').addEventListener('click', () => selectPurpose('nayose', { loadSample: true, scroll: true }));
+    $('heroRowCloak').addEventListener('click', () => selectPurpose('ai', { loadSample: true, scroll: true }));
+
+    // Purpose cards & inline sample buttons
+    const wirePurposeCard = (cardId, sampleBtnId, purpose) => {
+      const card = $(cardId);
+      card.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        selectPurpose(purpose, { loadSample: false, scroll: false });
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectPurpose(purpose, { loadSample: false, scroll: false });
+        }
+      });
+      $(sampleBtnId).addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectPurpose(purpose, { loadSample: true, scroll: true });
+      });
+    };
+    wirePurposeCard('purposeCardFix', 'trySampleFixBtn', 'fix');
+    wirePurposeCard('purposeCardAi', 'trySampleAiBtn', 'ai');
+    wirePurposeCard('purposeCardNayose', 'trySampleNayoseBtn', 'nayose');
+
+    // Tabs
     $('tabCleanBtn').addEventListener('click', () => switchTab('clean'));
     $('tabRestoreBtn').addEventListener('click', () => switchTab('restore'));
+    $('step3ExportTabBtn').addEventListener('click', () => switchTab('clean'));
+    $('step3RestoreTabBtn').addEventListener('click', () => switchTab('restore'));
     $('goRestoreBtn').addEventListener('click', () => switchTab('restore'));
+    $('backToCleanBtn').addEventListener('click', () => switchTab('clean'));
 
     // License modal
     $('openLicenseBtn').addEventListener('click', openLicenseModal);
@@ -1033,6 +1483,14 @@
     $('deactivateLicenseBtn').addEventListener('click', handleDeactivateLicense);
     $('licenseKeyInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleActivateLicense();
+    });
+
+    // Global Escape closes modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLicenseModal();
+        $('pasteModal').classList.add('hidden');
+      }
     });
 
     // Dropzone & file input
@@ -1061,13 +1519,7 @@
     });
 
     $('loadSampleBtn').addEventListener('click', () => {
-      const sample = buildSampleFileItem();
-      state.files = [sample];
-      state.activeFileId = sample.id;
-      state.dedupColumns.clear();
-      renderFileQueue();
-      renderSheetAndEncodingControls();
-      processAllFiles();
+      selectPurpose(state.purpose, { loadSample: true, scroll: true });
     });
 
     // Paste modal
@@ -1090,13 +1542,14 @@
       state.processed.clear();
       state.dedupColumns.clear();
       state.sessionVault = null;
+      updateBreadcrumbs();
       renderFileQueue();
       renderSheetAndEncodingControls();
       renderActiveFilePreview();
       updateVaultStatusUI();
     });
 
-    // Encoding re-decode & sheet switch
+    // Encoding & sheet
     $('encodingSelect').addEventListener('change', () => {
       const active = getActiveFile();
       if (!active || active.type !== 'csv') return;
@@ -1119,7 +1572,7 @@
       processAllFiles();
     });
 
-    // Cleaning checkboxes
+    // Cleaning controls
     ['optRepairNfd', 'optTrim', 'optRemoveEmpty', 'optHalfWidth', 'optFormulaGuard', 'optHasHeader'].forEach((id) => {
       $(id).addEventListener('change', () => processAllFiles());
     });
@@ -1130,7 +1583,7 @@
         e.target.checked = false;
         return;
       }
-      $('dedupControls').classList.toggle('hidden', !e.target.checked);
+      syncToolbarVisibility();
       processAllFiles();
     });
     ['dedupModeSelect', 'optNormCorp', 'optNormKana'].forEach((id) => {
@@ -1138,8 +1591,8 @@
     });
 
     // PII controls
-    $('optPiiEnable').addEventListener('change', (e) => {
-      $('piiControls').classList.toggle('hidden', !e.target.checked);
+    $('optPiiEnable').addEventListener('change', () => {
+      syncToolbarVisibility();
       processAllFiles();
     });
 
@@ -1183,7 +1636,11 @@
     $('deleteRecipeBtn').addEventListener('click', handleDeleteRecipe);
 
     // Preview toolbar
+    $('viewDiffBtn').addEventListener('click', () => setPreviewMode('diff'));
+    $('viewAfterBtn').addEventListener('click', () => setPreviewMode('after'));
+    $('viewBeforeBtn').addEventListener('click', () => setPreviewMode('before'));
     $('optHighlightDiff').addEventListener('change', renderActiveFilePreview);
+    $('optChangedRowsOnly').addEventListener('change', renderActiveFilePreview);
     $('searchInput').addEventListener('input', renderActiveFilePreview);
 
     // Exports
@@ -1195,8 +1652,12 @@
     $('exportZipBtn').addEventListener('click', handleExportZip);
     $('downloadVaultBtn').addEventListener('click', handleDownloadVault);
 
-    // Restore tab
-    $('loadVaultFileBtn').addEventListener('click', () => $('vaultFileInput').click());
+    // Restore studio
+    $('tryRestoreSampleBtn').addEventListener('click', handleTryRestoreSample);
+    $('loadVaultFileBtn').addEventListener('click', () => {
+      if (!requireProOrPrompt()) return;
+      $('vaultFileInput').click();
+    });
     $('vaultFileInput').addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) handleVaultFileSelected(e.target.files[0]);
       $('vaultFileInput').value = '';
@@ -1230,10 +1691,11 @@
     const initial = License.getLicenseState();
     state.isPro = Boolean(initial.active);
     bindEvents();
+    syncToolbarVisibility();
+    highlightPrimaryExportForPurpose();
     applyLocale();
-    renderActiveFilePreview();
+    updateBreadcrumbs();
 
-    // Background revalidation if stale (>= 7 days)
     if (initial.active) {
       const refreshed = await License.refreshLicenseIfStale();
       if (Boolean(refreshed.active) !== state.isPro) {
