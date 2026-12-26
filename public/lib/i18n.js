@@ -156,6 +156,7 @@
       btnExportZip: '一括ZIP出力',
       btnDownloadVault: 'ローカル対応表 JSON保存',
       btnGoRestore: 'Step 2: AI回答を実データに復元 →',
+      btnShareX: 'Xでシェア',
       btnBackToStudio: '← 変換スタジオに戻る',
       restoreTitle: 'AIの回答を、手元の対応表で1クリック実データ復元',
       restoreSubtitle: 'ChatGPT・Claude・Geminiが返したテキストやCSV/Excel内の「会社_001」「[金額_001]」を、ブラウザ内だけで元の実データに戻します。',
@@ -223,6 +224,7 @@
       footerPrivacy: 'プライバシーポリシー',
       footerTerms: '利用規約',
       footerTokushoho: '特定商取引法に基づく表記',
+      footerX: '開発者 X (@Takeappproject)',
       footerSupport: 'サポート',
     },
     en: {
@@ -375,6 +377,7 @@
       btnExportZip: 'Batch ZIP Export',
       btnDownloadVault: 'Save Local Mapping JSON',
       btnGoRestore: 'Step 2: Restore AI Response →',
+      btnShareX: 'Share on X',
       btnBackToStudio: '← Back to Studio',
       restoreTitle: '1-Click Local Restore for AI Outputs',
       restoreSubtitle: 'Restore dummy tokens (Company_001, [AMOUNT_001]) in ChatGPT/Claude/Gemini outputs back to real values locally in your browser.',
@@ -442,6 +445,7 @@
       footerPrivacy: 'Privacy Policy',
       footerTerms: 'Terms of Service',
       footerTokushoho: 'Commercial Transactions Act (JP)',
+      footerX: 'Maker on X (@Takeappproject)',
       footerSupport: 'Support',
     },
   };

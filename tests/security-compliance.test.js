@@ -105,6 +105,8 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
     assert.ok(html.includes('property="og:image"'));
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+    assert.ok(html.includes('name="twitter:creator" content="@Takeappproject"'));
+    assert.ok(html.includes('https://x.com/Takeappproject'));
     assert.equal(html.includes('セルクローク'), false);
   });
 });
