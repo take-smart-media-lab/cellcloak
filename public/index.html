@@ -41,11 +41,11 @@
         </div>
 
         <div class="arch-proof-bar" aria-label="Local processing architecture">
-          <span class="arch-node" data-i18n="archFlowLeft">あなたのCSV / .xlsx</span>
-          <span class="arch-arrow">──▶</span>
-          <span class="arch-node arch-node-local" data-i18n="archFlowMid">PC内ブラウザメモリのみで処理</span>
-          <span class="arch-arrow">──✕──</span>
-          <span class="arch-node arch-node-blocked" data-i18n="archFlowRight">外部サーバー送信ゼロ</span>
+          <span class="arch-node" data-i18n="archFlowLeft">CSV / .xlsx</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node arch-node-local" data-i18n="archFlowMid">ブラウザ内メモリ処理</span>
+          <span class="arch-arrow">✕</span>
+          <span class="arch-node arch-node-blocked" data-i18n="archFlowRight">外部送信ゼロ</span>
         </div>
 
         <div class="trust-row">
@@ -146,9 +146,9 @@
                 <p data-i18n="purposeFixDesc">Shift-JIS化け・Mac濁点分離を自動修復。先頭ゼロ（00101等）を落とさず出力。</p>
               </div>
               <div class="purpose-example-chip">
-                <span class="ex-before">ハ゛ックアッフ゜</span>
+                <span class="ex-before" data-i18n="exFixBefore">ハ゛ックアッフ゜</span>
                 <span>→</span>
-                <span class="ex-after">バックアップ</span>
+                <span class="ex-after" data-i18n="exFixAfter">バックアップ</span>
               </div>
               <button id="trySampleFixBtn" type="button" class="btn btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
             </article>
@@ -163,9 +163,9 @@
                 <p data-i18n="purposeAiDesc">社名・金額・T番号をマスク／ダミー化してAIへ。回答を1クリックで実データ復元。</p>
               </div>
               <div class="purpose-example-chip">
-                <span class="ex-before">株式会社山田商事</span>
+                <span class="ex-before" data-i18n="exAiBefore">株式会社山田商事</span>
                 <span>→</span>
-                <span class="ex-after">会社_001 ⇄ 復元</span>
+                <span class="ex-after" data-i18n="exAiAfter">会社_001 ⇄ 復元</span>
               </div>
               <button id="trySampleAiBtn" type="button" class="btn btn-primary btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
             </article>
@@ -180,9 +180,9 @@
                 <p data-i18n="purposeNayoseDesc">株式会社・(株)・㈱や全角半角・カナの揺れを吸収し、重複行を自動統合。</p>
               </div>
               <div class="purpose-example-chip">
-                <span class="ex-before">(株)山田商事</span>
+                <span class="ex-before" data-i18n="exNayoseBefore">(株)山田商事</span>
                 <span>→</span>
-                <span class="ex-after">1行統合・空欄補完</span>
+                <span class="ex-after" data-i18n="exNayoseAfter">1行統合・空欄補完</span>
               </div>
               <button id="trySampleNayoseBtn" type="button" class="btn btn-pro btn-sm purpose-sample-btn" data-i18n="btnTrySample">サンプルで体験</button>
             </article>
@@ -412,7 +412,7 @@
           <div class="export-secondary-row">
             <button id="copyTsvBtn" type="button" class="btn btn-sm" disabled data-i18n="btnCopyTsv">Excel用TSVコピー</button>
             <button id="exportCp932Btn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportCp932">CP932 (Shift-JIS) CSV</span> <span class="pro-tag">PRO</span></button>
-            <button id="exportZipBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
+            <button id="exportZipBtn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
             <button id="downloadVaultBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnDownloadVault">ローカル対応表 JSON保存</span> <span class="pro-tag">PRO</span></button>
             <button id="goRestoreBtn" type="button" class="btn btn-sm hidden" data-i18n="btnGoRestore">Step 2: AI回答を実データに復元 →</button>
           </div>

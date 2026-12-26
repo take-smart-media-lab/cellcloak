@@ -32,13 +32,19 @@ describe('PII Detector (Free & Japan Business Pro)', () => {
     assert.ok(matches.some((m) => m.category === 'postal' && m.text === '〒1500002'));
   });
 
-  it('validates credit cards via Luhn and detects API secrets', () => {
+  it('validates credit cards via Luhn and detects API secrets without false-positiving on invoice T-numbers', () => {
     const text = 'Key sk-proj-abcd1234567890efghijkl valid 4532-0151-1283-0366 invalid 4532-0151-1283-0367';
     const matches = Detector.findMatches(text);
     assert.equal(matches.filter((m) => m.category === 'secrets').length, 1);
     const cards = matches.filter((m) => m.category === 'card');
     assert.equal(cards.length, 1);
     assert.equal(cards[0].text, '4532-0151-1283-0366');
+
+    // Regression test: Free mode (invoice: false, card: true) must NEVER misclassify T9876543210987 as a credit card!
+    const freeMatches = Detector.findMatches('T9876543210987, T1234567890123, 9876543210987', {
+      categories: { email: true, phone: true, card: true, secrets: true, invoice: false, money: false, postal: false, jpOrgName: false, custom: false },
+    });
+    assert.equal(freeMatches.filter((m) => m.category === 'card').length, 0);
   });
 });
 

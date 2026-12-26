@@ -356,7 +356,11 @@
       banner.classList.add('hidden');
       return;
     }
-    if (state.purpose === 'ai') {
+    const active = getActiveFile();
+    if (state.purpose === 'nayose' && active && active.isSample) {
+      banner.textContent = t('purposeNoticeNayoseDemo');
+      banner.classList.remove('hidden');
+    } else if (state.purpose === 'ai') {
       banner.textContent = t('purposeNoticeAiFree');
       banner.classList.remove('hidden');
     } else if (state.purpose === 'nayose') {
@@ -448,7 +452,12 @@
       renderFileQueue();
       renderSheetAndEncodingControls();
       setPreviewMode('diff');
+      if (purpose === 'nayose' && !state.isPro) {
+        showToast(t('nayoseDemoToast'), 4500);
+      }
     }
+
+    updatePurposeNotice();
 
     if (state.files.length > 0) {
       processAllFiles();
@@ -478,6 +487,7 @@
     return {
       id: `sample-${Date.now()}`,
       name: 'sample_japanese_invoices.csv',
+      isSample: true,
       type: 'csv',
       rawBytes: bytes,
       forcedEncoding: 'auto',
@@ -822,17 +832,19 @@
       : null;
 
     for (const file of state.files) {
+      // Allow read-only interactive Nayose preview strictly on the built-in sample CSV for Free users
+      const isNayoseDemo = !state.isPro && Boolean(file.isSample) && state.purpose === 'nayose';
       const cleanResult = Cleaner.cleanGrid(file.rawGrid, {
         hasHeader: settings.hasHeader,
         repairNfd: settings.repairNfd,
         trimWhitespace: settings.trimWhitespace,
         removeEmptyRows: settings.removeEmptyRows,
         normalizeFullWidthAlnum: settings.normalizeFullWidthAlnum,
-        dedupEnabled: settings.dedupEnabled,
-        dedupMode: settings.dedupMode,
+        dedupEnabled: settings.dedupEnabled || isNayoseDemo,
+        dedupMode: isNayoseDemo ? 'merge' : settings.dedupMode,
         normalizeCorp: settings.normalizeCorp,
         normalizeKana: settings.normalizeKana,
-        dedupColumns: settings.dedupColumns,
+        dedupColumns: isNayoseDemo && settings.dedupColumns.length === 0 ? [0, 1] : settings.dedupColumns,
         locale: state.locale,
         maxDataRows: state.isPro ? Infinity : Config.FREE_LIMITS.MAX_DATA_ROWS,
       });
@@ -877,12 +889,14 @@
 
       const diagnostics = !state.isPro ? computeProDiagnostics(cleanResult.grid, settings.hasHeader) : null;
 
+    const isDemoNayose = !state.isPro && Boolean(file.isSample) && state.purpose === 'nayose';
       state.processed.set(file.id, {
         outputGrid,
         cleanStats: cleanResult.stats,
         piiHits,
         cellDiffMap,
         diagnostics,
+        isNayoseDemo: isDemoNayose,
       });
     }
 
@@ -929,8 +943,6 @@
     $('exportXlsxBtn').disabled = !hasData;
     $('exportCp932Btn').disabled = !hasData;
 
-    const showZip = state.files.length > 1;
-    $('exportZipBtn').classList.toggle('hidden', !showZip);
     $('exportZipBtn').disabled = !hasData;
 
     const hasVault = Boolean(state.sessionVault && state.sessionVault.entryCount > 0);
@@ -1107,6 +1119,7 @@
     if (!active) return;
     const res = state.processed.get(active.id);
     if (!res) return;
+    if (res.isNayoseDemo && !requireProOrPrompt()) return;
     const csvStr = Csv.stringifyCsv(res.outputGrid, { formulaGuard: $('optFormulaGuard').checked });
     triggerDownload(Encoding.encodeUtf8Bom(csvStr), `${baseNameWithoutExt(active.name)}_clean_utf8.csv`, 'text/csv;charset=utf-8');
   }
@@ -1116,6 +1129,7 @@
     if (!active) return;
     const res = state.processed.get(active.id);
     if (!res) return;
+    if (res.isNayoseDemo && !requireProOrPrompt()) return;
     const md = Csv.gridToMarkdown(res.outputGrid);
     try {
       await navigator.clipboard.writeText(md);
@@ -1130,6 +1144,7 @@
     if (!active) return;
     const res = state.processed.get(active.id);
     if (!res) return;
+    if (res.isNayoseDemo && !requireProOrPrompt()) return;
     const tsv = Csv.gridToTsv(res.outputGrid, { formulaGuard: $('optFormulaGuard').checked });
     try {
       await navigator.clipboard.writeText(tsv);

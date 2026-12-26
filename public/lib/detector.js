@@ -76,10 +76,23 @@
     {
       category: 'card',
       priority: 90,
-      patterns: [/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g],
+      patterns: [/(?<![A-Za-z0-9])\d(?:[ -]?\d){12,18}(?![A-Za-z0-9])/g],
       validate: (matchText) => {
         const clean = matchText.trim();
         if (!/^\d{4}(?:[ -]\d{4}){2,3}(?:[ -]\d{1,4})?$|^\d{13,19}$/.test(clean)) return false;
+        const digits = clean.replace(/\D/g, '');
+        // Require recognized payment card IIN/BIN prefix (Visa, MC, Amex, JCB, Diners, Discover, UnionPay)
+        // so 13-digit invoice/JAN/corporate IDs never false-positive as credit cards
+        const validPrefix =
+          /^4\d{12}(?:\d{3})?(?:\d{3})?$/.test(digits) ||
+          /^5[1-5]\d{14}$/.test(digits) ||
+          /^2(?:22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)\d{12}$/.test(digits) ||
+          /^3[47]\d{13}$/.test(digits) ||
+          /^3(?:0[0-5]|[68]\d)\d{11,13}$/.test(digits) ||
+          /^35(?:2[89]|[3-8]\d)\d{12}$/.test(digits) ||
+          /^6(?:011|5\d{2}|4[4-9]\d)\d{12}$/.test(digits) ||
+          /^62\d{14,17}$/.test(digits);
+        if (!validPrefix) return false;
         return passesLuhn(clean);
       },
     },
