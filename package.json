@@ -1,5 +1,5 @@
 {
-  "name": "masksheet",
+  "name": "cellcloak",
   "version": "1.0.0",
   "description": "100% browser-only Japanese/English CSV & Excel mojibake repair, fuzzy deduplication, and reversible AI PII pseudonymization tool.",
   "private": true,

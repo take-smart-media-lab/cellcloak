@@ -1,5 +1,5 @@
 /**
- * MaskSheet Zero-Dependency RFC 4180 CSV/TSV Parser & Serializer
+ * CellCloak Zero-Dependency RFC 4180 CSV/TSV Parser & Serializer
  *
  * - Auto-detects comma, tab, or semicolon delimiters outside quoted fields.
  * - Preserves embedded newlines and escaped double-quotes.
@@ -242,6 +242,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetCsv = api;
+    root.CellCloakCsv = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

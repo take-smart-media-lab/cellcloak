@@ -1,5 +1,5 @@
 /**
- * MaskSheet Zero-Dependency Encoding Engine (100% On-Device)
+ * CellCloak Zero-Dependency Encoding Engine (100% On-Device)
  *
  * - Auto-detects UTF-8 (BOM / no BOM), UTF-16LE/BE, Shift-JIS (CP932), and EUC-JP.
  * - Repairs macOS NFD decomposed dakuten/handakuten (e.g. カ + \u3099 -> ガ).
@@ -396,6 +396,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetEncoding = api;
+    root.CellCloakEncoding = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

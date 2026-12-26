@@ -1,5 +1,5 @@
 /**
- * MaskSheet Same-Origin Polar License Proxy (Cloudflare Pages Function)
+ * CellCloak Same-Origin Polar License Proxy (Cloudflare Pages Function)
  * Route: /api/license/:action  (validate | activate | deactivate)
  *
  * Security guarantees:
@@ -132,7 +132,7 @@ async function fetchPolar(doFetch, action, payload) {
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      'User-Agent': 'MaskSheet-License-Proxy/1.0',
+      'User-Agent': 'CellCloak-License-Proxy/1.0',
     },
     body: JSON.stringify(payload),
   };
@@ -223,7 +223,7 @@ export async function handleLicenseRequest(context, fetchImpl) {
   } else if (action === 'activate') {
     const label = typeof body.label === 'string' && body.label.trim()
       ? body.label.trim().slice(0, 80)
-      : 'MaskSheet Web Browser';
+      : 'CellCloak Web Browser';
     upstreamPayload.label = label;
 
     // Server-side pre-validation BEFORE /activate so wrong-product keys can NEVER burn slots

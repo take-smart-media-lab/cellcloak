@@ -1,5 +1,5 @@
 /**
- * MaskSheet Data Cleaner & Japanese Business Fuzzy Deduplication (名寄せ) Engine
+ * CellCloak Data Cleaner & Japanese Business Fuzzy Deduplication (名寄せ) Engine
  *
  * - Free: macOS NFD -> NFC repair, whitespace trim, line-break normalization,
  *   empty row removal, optional full-width alphanumeric normalization.
@@ -15,7 +15,7 @@
     if (typeof module !== 'undefined' && module.exports) {
       return require('./encoding.js');
     }
-    return root.MaskSheetEncoding;
+    return root.CellCloakEncoding;
   }
 
   function toHalfWidthAlnum(str) {
@@ -274,6 +274,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetCleaner = api;
+    root.CellCloakCleaner = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

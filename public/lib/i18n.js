@@ -1,5 +1,5 @@
 /**
- * MaskSheet Bilingual Dictionary (JA / EN)
+ * CellCloak Bilingual Dictionary (JA / EN)
  */
 (function (root) {
   'use strict';
@@ -10,8 +10,8 @@
       navPlanFree: 'Freeプラン',
       navPlanPro: 'Pro有効',
       navLicenseBtn: 'Pro / ライセンス',
-      heroTitle: 'CSV・Excelの文字化け修復、名寄せ、生成AI前の個人情報ダミー置換をブラウザだけで。',
-      heroSubtitle: 'ファイルデータは一切サーバーへ送信されません。Shift-JIS/Mac濁点修復、先頭ゼロ落ち防止.xlsx出力、一貫ダミー置換＆ワンクリック可逆復元までローカル完結。',
+      heroTitle: '経理・実務CSV/Excelの文字化け修復・名寄せ・ゼロ落ち防止 ＆ 生成AI向けの可逆ダミー置換をブラウザ完結で。',
+      heroSubtitle: 'ファイル送信ゼロ・外部Cookieゼロ。Shift-JIS/EUC-JP/Mac濁点修復、株式会社/(株)/㈱のあいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、さらにローカル対応表によるAI回答のワンクリック可逆復元まで1画面で完結。',
       trustZeroUpload: 'ファイル送信ゼロ（完全ローカル）',
       trustZeroCookie: '外部解析Cookieゼロ（GA4等なし）',
       trustNoLogin: 'Free版ログイン不要（最大300行）',
@@ -92,7 +92,7 @@
       btnGoRestore: '対応表を使ってAI回答を復元 →',
       restoreTitle: '生成AIの回答をワンクリックで実データに可逆復元（Pro）',
       restoreSubtitle: 'ChatGPT・Claude・Geminiが出力したテキストやCSV/Excel内のダミー値（会社_001・人物_001等）を、手元のローカル対応表を使ってブラウザ内で元に戻します。',
-      vaultWarning: 'セキュリティ注意: ローカル対応表JSON（masksheet-mapping-*.json）には元の個人情報が含まれます。絶対に生成AIや外部サービスへアップロードしないでください。',
+      vaultWarning: 'セキュリティ注意: ローカル対応表JSON（cellcloak-mapping-*.json）には元の個人情報が含まれます。絶対に生成AIや外部サービスへアップロードしないでください。',
       vaultStatusActive: '現在のセッション対応表を使用中（登録エンティティ: {count}件）',
       vaultStatusEmpty: '対応表が読み込まれていません。タブ1で「一貫ダミー置換」を実行するか、保存済みの対応表JSONを読み込んでください。',
       btnLoadVaultFile: '対応表 JSON を読み込む',
@@ -118,31 +118,31 @@
       btnBuyMonthly: '月額 $7 でProを開始（Polar）',
       btnBuyLifetime: '買い切り $39 でProを購入（Polar）',
       btnOpenLicense: '購入済みライセンスキーを入力',
-      licenseModalTitle: 'MaskSheet Pro ライセンス管理',
+      licenseModalTitle: 'CellCloak Pro ライセンス管理',
       licenseStatusFree: '現在の状態: Freeプラン',
       licenseStatusPro: '現在の状態: Pro 有効（最大3端末）',
       licenseKeyLabel: 'Polar ライセンスキー',
-      licenseKeyPlaceholder: 'MSKS-XXXX-XXXX-XXXX',
+      licenseKeyPlaceholder: 'CCLK-XXXX-XXXX-XXXX',
       btnActivate: 'ライセンスを有効化',
       btnDeactivate: 'この端末の有効化を解除',
       licenseTaxNote: '決済は海外Merchant of Record（Polar）経由となります。日本の適格請求書（インボイスT番号）発行には非対応です。',
-      proLockedToast: 'この機能は MaskSheet Pro でご利用いただけます。',
+      proLockedToast: 'この機能は CellCloak Pro でご利用いただけます。',
       copiedToast: 'クリップボードにコピーしました。',
       cp932Warning: 'CP932で表現できない文字が {count} 件あったため "?" に置換しました。',
       restoredToast: '{count} 件のダミー値を元の実データに復元しました。',
       vaultLoadedToast: '対応表を読み込みました（{count} 件）。',
       errEmptyKey: 'ライセンスキーを入力してください。',
       errInvalidKey: 'ライセンスキーが無効です。入力内容をご確認ください。',
-      errWrongProduct: '他製品のライセンスキーです。MaskSheet Pro専用のキーを入力してください。',
+      errWrongProduct: '他製品のライセンスキーです。CellCloak Pro専用のキーを入力してください。',
       errExpired: 'このライセンスキーは有効期限切れです。',
       errLimitReached: '有効化端末数の上限（3端末）に達しています。不要な端末で解除してください。',
       errNotConfigured: '現在Pro決済の最終設定中です（Polar Benefit ID未設定）。公開設定後に有効化できます。',
       errNetwork: 'ライセンス認証サーバーに接続できませんでした。時間をおいて再試行してください。',
-      activateSuccess: 'MaskSheet Pro を有効化しました！全機能をご利用いただけます。',
+      activateSuccess: 'CellCloak Pro を有効化しました！全機能をご利用いただけます。',
       deactivateSuccess: 'この端末のライセンスを解除しました。',
       deactivateRemoteWarn: 'ローカル解除は完了しましたが、Polar側への解除通信に失敗しました。オンライン時にPolarポータルでもご確認ください。',
       errXlsxRead: '{name} (.xlsx) の読み込みに失敗しました。ファイル形式をご確認ください。',
-      errVaultInvalid: '有効なMaskSheetローカル対応表JSONではありません。',
+      errVaultInvalid: '有効なCellCloakローカル対応表JSONではありません。',
       errVaultTooLarge: '対応表JSONのサイズが大きすぎます（上限10MB）。',
       rowsSuffix: '行',
       footerPrivacy: 'プライバシーポリシー',
@@ -155,8 +155,8 @@
       navPlanFree: 'Free Plan',
       navPlanPro: 'Pro Active',
       navLicenseBtn: 'Pro / License',
-      heroTitle: 'Fix CSV/Excel Mojibake, Deduplicate, and Pseudonymize PII for AI — 100% Locally.',
-      heroSubtitle: 'Your files never leave your browser. Auto-repair Shift-JIS/EUC-JP & macOS NFD dakuten, export leading-zero-safe .xlsx, and run consistent dummy replacement with 1-click local restoration.',
+      heroTitle: 'Fix Shift-JIS/NFD Mojibake, Fuzzy-Dedup, Protect Leading Zeros & Reversible AI Cloak — 100% Locally.',
+      heroSubtitle: 'Zero file uploads, zero tracking cookies. Repair Shift-JIS/EUC-JP/macOS NFD dakuten, merge fuzzy duplicate companies, export leading-zero-safe .xlsx or CP932 CSV, and cloak/uncloak PII for ChatGPT, Claude & Gemini in one click.',
       trustZeroUpload: 'Zero File Uploads (100% Local)',
       trustZeroCookie: 'Zero Tracking Cookies (No GA4)',
       trustNoLogin: 'No Login Required (Free up to 300 rows)',
@@ -263,31 +263,31 @@
       btnBuyMonthly: 'Start Pro Monthly ($7/mo)',
       btnBuyLifetime: 'Buy Pro Lifetime ($39)',
       btnOpenLicense: 'Enter License Key',
-      licenseModalTitle: 'MaskSheet Pro License',
+      licenseModalTitle: 'CellCloak Pro License',
       licenseStatusFree: 'Current Status: Free Plan',
       licenseStatusPro: 'Current Status: Pro Active (Up to 3 devices)',
       licenseKeyLabel: 'Polar License Key',
-      licenseKeyPlaceholder: 'MSKS-XXXX-XXXX-XXXX',
+      licenseKeyPlaceholder: 'CCLK-XXXX-XXXX-XXXX',
       btnActivate: 'Activate License',
       btnDeactivate: 'Deactivate This Device',
       licenseTaxNote: 'Checkout is processed by Polar as Merchant of Record. Japanese Qualified Invoice (T-number) is not supported.',
-      proLockedToast: 'This feature requires MaskSheet Pro.',
+      proLockedToast: 'This feature requires CellCloak Pro.',
       copiedToast: 'Copied to clipboard.',
       cp932Warning: '{count} character(s) could not be encoded in CP932 and were replaced with "?".',
       restoredToast: 'Restored {count} dummy token(s) back to original values.',
       vaultLoadedToast: 'Mapping table loaded ({count} entities).',
       errEmptyKey: 'Please enter a license key.',
       errInvalidKey: 'Invalid license key. Please double-check and try again.',
-      errWrongProduct: 'This license key belongs to another product. Please enter a MaskSheet Pro key.',
+      errWrongProduct: 'This license key belongs to another product. Please enter a CellCloak Pro key.',
       errExpired: 'This license key has expired.',
       errLimitReached: 'Maximum device activations (3) reached. Deactivate another device first.',
       errNotConfigured: 'Pro checkout/benefit ID is pending final configuration.',
       errNetwork: 'Could not reach the license verification endpoint. Please retry shortly.',
-      activateSuccess: 'MaskSheet Pro activated! All Pro features are now unlocked.',
+      activateSuccess: 'CellCloak Pro activated! All Pro features are now unlocked.',
       deactivateSuccess: 'License deactivated on this device.',
       deactivateRemoteWarn: 'Deactivated locally, but could not reach Polar to release the device slot. Check your Polar portal if needed.',
       errXlsxRead: 'Failed to read {name} (.xlsx). Please check the file format.',
-      errVaultInvalid: 'Invalid MaskSheet mapping JSON file.',
+      errVaultInvalid: 'Invalid CellCloak mapping JSON file.',
       errVaultTooLarge: 'Mapping JSON file is too large (max 10 MB).',
       rowsSuffix: 'rows',
       footerPrivacy: 'Privacy Policy',
@@ -299,7 +299,7 @@
 
   function detectLocale() {
     try {
-      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('masksheet_locale') : null;
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('cellcloak_locale') : null;
       if (saved === 'ja' || saved === 'en') return saved;
     } catch (_e) {}
     const navLang = typeof navigator !== 'undefined' && navigator.language ? navigator.language.toLowerCase() : 'ja';
@@ -322,6 +322,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetI18n = api;
+    root.CellCloakI18n = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,24 +1,24 @@
 /**
- * MaskSheet Main Browser Controller
+ * CellCloak Main Browser Controller
  *
  * Security invariants:
  * - Zero file or table contents ever leave the browser.
  * - Zero innerHTML with untrusted data (strictly textContent / DOM APIs).
- * - Pro feature gates verified against MaskSheetLicense.getLicenseState().
+ * - Pro feature gates verified against CellCloakLicense.getLicenseState().
  */
 (function () {
   'use strict';
 
-  const Config = window.MaskSheetConfig;
-  const I18n = window.MaskSheetI18n;
-  const Encoding = window.MaskSheetEncoding;
-  const Csv = window.MaskSheetCsv;
-  const XlsxWriter = window.MaskSheetXlsxWriter;
-  const XlsxReader = window.MaskSheetXlsxReader;
-  const Cleaner = window.MaskSheetCleaner;
-  const Pseudonymizer = window.MaskSheetPseudonymizer;
-  const Recipes = window.MaskSheetRecipes;
-  const License = window.MaskSheetLicense;
+  const Config = window.CellCloakConfig;
+  const I18n = window.CellCloakI18n;
+  const Encoding = window.CellCloakEncoding;
+  const Csv = window.CellCloakCsv;
+  const XlsxWriter = window.CellCloakXlsxWriter;
+  const XlsxReader = window.CellCloakXlsxReader;
+  const Cleaner = window.CellCloakCleaner;
+  const Pseudonymizer = window.CellCloakPseudonymizer;
+  const Recipes = window.CellCloakRecipes;
+  const License = window.CellCloakLicense;
 
   const PRICING_FEATURES = {
     ja: {
@@ -115,7 +115,7 @@
   }
 
   function baseNameWithoutExt(name) {
-    return String(name || 'masksheet').replace(/\.[^.]+$/, '');
+    return String(name || 'cellcloak').replace(/\.[^.]+$/, '');
   }
 
   function todayStamp() {
@@ -166,7 +166,7 @@
   function setLocale(next) {
     state.locale = next === 'en' ? 'en' : 'ja';
     try {
-      localStorage.setItem('masksheet_locale', state.locale);
+      localStorage.setItem('cellcloak_locale', state.locale);
     } catch (_e) {}
     applyLocale();
     if (state.files.length > 0) processAllFiles();
@@ -831,14 +831,14 @@
 
     if (entries.length === 0) return;
     const zipBytes = XlsxWriter.buildZip(entries);
-    triggerDownload(zipBytes, `masksheet_batch_${todayStamp()}.zip`, 'application/zip');
+    triggerDownload(zipBytes, `cellcloak_batch_${todayStamp()}.zip`, 'application/zip');
   }
 
   function handleDownloadVault() {
     if (!requireProOrPrompt()) return;
     if (!state.sessionVault) return;
     const jsonStr = JSON.stringify(state.sessionVault, null, 2);
-    triggerDownload(Encoding.encodeUtf8(jsonStr), `masksheet-mapping-${todayStamp()}.json`, 'application/json;charset=utf-8');
+    triggerDownload(Encoding.encodeUtf8(jsonStr), `cellcloak-mapping-${todayStamp()}.json`, 'application/json;charset=utf-8');
   }
 
   // ---- Recipes ----
@@ -1213,7 +1213,7 @@
     $('downloadRestoredTxtBtn').addEventListener('click', () => {
       const txt = $('restoreOutput').value;
       if (!txt) return;
-      triggerDownload(Encoding.encodeUtf8(txt), `masksheet_restored_${todayStamp()}.txt`, 'text/plain;charset=utf-8');
+      triggerDownload(Encoding.encodeUtf8(txt), `cellcloak_restored_${todayStamp()}.txt`, 'text/plain;charset=utf-8');
     });
     $('restoreFileBtn').addEventListener('click', () => {
       if (!requireProOrPrompt()) return;

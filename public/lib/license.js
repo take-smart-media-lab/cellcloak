@@ -1,23 +1,23 @@
 /**
- * MaskSheet Pro License Manager (Web / Same-Origin Cloudflare Pages Proxy)
+ * CellCloak Pro License Manager (Web / Same-Origin Cloudflare Pages Proxy)
  *
  * - Calls same-origin /api/license/{validate,activate,deactivate} to avoid browser CORS blocks
  *   and keep CSP connect-src strictly 'self'.
  * - Zero secret API tokens in client code.
- * - Fail-closed status === 'granted', expiration check, and MaskSheet-specific benefit_id lock
+ * - Fail-closed status === 'granted', expiration check, and CellCloak-specific benefit_id lock
  *   BEFORE calling /activate so keys from other products never consume slots or unlock Pro.
  * - Bounded offline grace window (30 days) with 7-day revalidation & clock-skew protection.
  */
 (function (root) {
   'use strict';
 
-  const STORAGE_KEY = 'masksheet_license_v1';
+  const STORAGE_KEY = 'cellcloak_license_v1';
 
   function getDefaultConfig() {
     if (typeof module !== 'undefined' && module.exports) {
       return require('./config.js');
     }
-    return root.MaskSheetConfig || {};
+    return root.CellCloakConfig || {};
   }
 
   function createLicenseManager(overrides) {
@@ -81,7 +81,7 @@
         return { ok: false, reason: 'EXPIRED' };
       }
 
-      // Fail-closed benefit lock: MaskSheet MUST require configured MaskSheet benefit UUID(s)
+      // Fail-closed benefit lock: CellCloak MUST require configured CellCloak benefit UUID(s)
       if (!hasConfiguredBenefits()) {
         return { ok: false, reason: 'NOT_CONFIGURED' };
       }
@@ -216,7 +216,7 @@
         const act = await postProxy('activate', {
           key,
           organization_id: config.ORGANIZATION_ID,
-          label: 'MaskSheet Web Browser',
+          label: 'CellCloak Web Browser',
         });
 
         if (act.res.status >= 500 || act.res.status === 429) {
@@ -360,6 +360,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetLicense = api;
+    root.CellCloakLicense = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

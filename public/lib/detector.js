@@ -1,5 +1,5 @@
 /**
- * MaskSheet Sensitive Data Detection Engine (100% On-Device)
+ * CellCloak Sensitive Data Detection Engine (100% On-Device)
  *
  * Adapted & enhanced from proven Japanese/global business PII detection engine.
  * - Free categories: email, phone, card (Luhn-validated), secrets (API keys/JWT)
@@ -264,6 +264,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetDetector = api;
+    root.CellCloakDetector = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

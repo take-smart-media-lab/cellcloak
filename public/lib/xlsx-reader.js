@@ -1,5 +1,5 @@
 /**
- * MaskSheet Zero-Dependency Native Excel (.xlsx) Reader
+ * CellCloak Zero-Dependency Native Excel (.xlsx) Reader
  *
  * Parses OOXML .xlsx archives 100% locally in Browser & Node.js (v18+) using standard
  * Web Streams DecompressionStream('deflate-raw'). Zero external libraries, zero CVEs.
@@ -443,6 +443,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetXlsxReader = api;
+    root.CellCloakXlsxReader = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

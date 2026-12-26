@@ -21,12 +21,12 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
   it('fails closed when ALLOWED_BENEFIT_IDS is unconfigured placeholder', async () => {
     const mgr = License.createLicenseManager({
       storage: createMockStorage(),
-      config: { ALLOWED_BENEFIT_IDS: ['REPLACE_WITH_MASKSHEET_POLAR_BENEFIT_UUID'] },
+      config: { ALLOWED_BENEFIT_IDS: ['REPLACE_WITH_CELLCLOAK_POLAR_BENEFIT_UUID'] },
       fetchImpl: async () => {
         throw new Error('Should not call fetch when unconfigured');
       },
     });
-    const res = await mgr.activateLicense('MSKS-TEST-1234');
+    const res = await mgr.activateLicense('CCLK-TEST-1234');
     assert.equal(res.ok, false);
     assert.equal(res.error, 'NOT_CONFIGURED');
   });
@@ -51,7 +51,7 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
     assert.deepEqual(calls, ['/api/license/validate']); // /activate was NEVER called!
   });
 
-  it('activates, persists, and deactivates a valid MaskSheet Pro key cleanly', async () => {
+  it('activates, persists, and deactivates a valid CellCloak Pro key cleanly', async () => {
     const calls = [];
     const storage = createMockStorage();
     const mgr = License.createLicenseManager({
@@ -78,7 +78,7 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
       },
     });
 
-    const act = await mgr.activateLicense('MSKS-VALID-KEY');
+    const act = await mgr.activateLicense('CCLK-VALID-KEY');
     assert.equal(act.ok, true);
     assert.equal(mgr.getLicenseState().active, true);
     assert.equal(mgr.getLicenseState().activationId, 'act_abc123');
@@ -92,10 +92,10 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
   it('revokes license after 30-day offline grace ceiling expires', async () => {
     const storage = createMockStorage();
     storage.setItem(
-      'masksheet_license_v1',
+      'cellcloak_license_v1',
       JSON.stringify({
         active: true,
-        key: 'MSKS-OLD',
+        key: 'CCLK-OLD',
         activationId: 'act_1',
         checkedAt: Date.now() - 31 * 24 * 60 * 60 * 1000,
       })
@@ -130,15 +130,15 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
         );
       },
     });
-    const res = await mgr.activateLicense('MSKS-BLOCKED');
+    const res = await mgr.activateLicense('CCLK-BLOCKED');
     assert.equal(res.ok, false);
     assert.equal(mgr.getLicenseState().active, false);
 
     // Tampered future checkedAt must trigger revalidation
     let revalidated = false;
     storage.setItem(
-      'masksheet_license_v1',
-      JSON.stringify({ active: true, key: 'MSKS-FUTURE', activationId: 'a1', checkedAt: Date.now() + 99999999 })
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: 'CCLK-FUTURE', activationId: 'a1', checkedAt: Date.now() + 99999999 })
     );
     const mgr2 = License.createLicenseManager({
       storage,
@@ -162,13 +162,13 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
 
   it('blocks requests with missing or mismatched Origin headers (403)', async () => {
     const { handleLicenseRequest } = await loadProxy();
-    const req = new Request('https://masksheet.pages.dev/api/license/validate', {
+    const req = new Request('https://cellcloak.pages.dev/api/license/validate', {
       method: 'POST',
       headers: {
         Origin: 'https://evil-site.example',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ key: 'MSKS-123' }),
+      body: JSON.stringify({ key: 'CCLK-123' }),
     });
     const res = await handleLicenseRequest({ request: req, params: { action: 'validate' }, env: {} });
     assert.equal(res.status, 403);
@@ -178,17 +178,17 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
 
   it('rejects unknown actions (404) and non-POST methods (405)', async () => {
     const { handleLicenseRequest } = await loadProxy();
-    const badActionReq = new Request('https://masksheet.pages.dev/api/license/delete-all', {
+    const badActionReq = new Request('https://cellcloak.pages.dev/api/license/delete-all', {
       method: 'POST',
-      headers: { Origin: 'https://masksheet.pages.dev', 'Content-Type': 'application/json' },
+      headers: { Origin: 'https://cellcloak.pages.dev', 'Content-Type': 'application/json' },
       body: '{}',
     });
     const res404 = await handleLicenseRequest({ request: badActionReq, params: { action: 'delete-all' }, env: {} });
     assert.equal(res404.status, 404);
 
-    const getReq = new Request('https://masksheet.pages.dev/api/license/validate', {
+    const getReq = new Request('https://cellcloak.pages.dev/api/license/validate', {
       method: 'GET',
-      headers: { Origin: 'https://masksheet.pages.dev' },
+      headers: { Origin: 'https://cellcloak.pages.dev' },
     });
     const res405 = await handleLicenseRequest({ request: getReq, params: { action: 'validate' }, env: {} });
     assert.equal(res405.status, 405);
@@ -206,14 +206,14 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
       );
     };
 
-    const req = new Request('https://masksheet.pages.dev/api/license/validate', {
+    const req = new Request('https://cellcloak.pages.dev/api/license/validate', {
       method: 'POST',
       headers: {
-        Origin: 'https://masksheet.pages.dev',
+        Origin: 'https://cellcloak.pages.dev',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        key: 'MSKS-TEST',
+        key: 'CCLK-TEST',
         organization_id: 'attacker-org-id-should-be-ignored',
         extra_field: 'stripped',
       }),
@@ -225,7 +225,7 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
         params: { action: 'validate' },
         env: {
           POLAR_ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',
-          POLAR_ALLOWED_BENEFIT_IDS: 'masksheet-benefit-uuid',
+          POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid',
         },
       },
       mockFetch
@@ -252,10 +252,10 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
       );
     };
 
-    const req = new Request('https://masksheet.pages.dev/api/license/activate', {
+    const req = new Request('https://cellcloak.pages.dev/api/license/activate', {
       method: 'POST',
       headers: {
-        Origin: 'https://masksheet.pages.dev',
+        Origin: 'https://cellcloak.pages.dev',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ key: 'OTHER-KEY', label: 'Attacker' }),
@@ -267,7 +267,7 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
         params: { action: 'activate' },
         env: {
           POLAR_ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',
-          POLAR_ALLOWED_BENEFIT_IDS: 'masksheet-benefit-uuid',
+          POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid',
         },
       },
       mockFetch

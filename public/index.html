@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MaskSheet — 100% Browser-Only CSV/Excel Repair &amp; Reversible AI PII Masking</title>
-  <meta name="description" content="100%ブラウザ完結・サーバー送信ゼロ。CSV/Excelの文字化け(Shift-JIS/Mac濁点)修復・名寄せ・先頭ゼロ保持.xlsx出力・生成AI向け一貫ダミー置換＆ワンクリック可逆復元ツール。">
+  <title>CellCloak — 100% Browser-Only CSV/Excel Mojibake Repair, Nayose &amp; Reversible AI Cloak</title>
+  <meta name="description" content="100%ブラウザ完結・サーバー送信ゼロ。経理・実務CSV/ExcelのShift-JIS/Mac濁点修復、あいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、生成AI向け一貫ダミー置換＆ワンクリック可逆復元ツール CellCloak。">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -12,8 +12,8 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-wrap">
-        <img src="./assets/favicon.svg" alt="MaskSheet" class="brand-logo">
-        <span class="brand-name">MaskSheet</span>
+        <img src="./assets/favicon.svg" alt="CellCloak" class="brand-logo">
+        <span class="brand-name">CellCloak</span>
         <span class="brand-pill" data-i18n="brandTagline">100% ブラウザ完結・サーバー送信ゼロ</span>
       </div>
       <div class="header-actions">
@@ -29,8 +29,8 @@
 
   <main class="main-container">
     <section class="hero-banner">
-      <h1 data-i18n="heroTitle">CSV・Excelの文字化け修復、名寄せ、生成AI前の個人情報ダミー置換をブラウザだけで。</h1>
-      <p data-i18n="heroSubtitle">ファイルデータは一切サーバーへ送信されません。Shift-JIS/Mac濁点修復、先頭ゼロ落ち防止.xlsx出力、一貫ダミー置換＆ワンクリック可逆復元までローカル完結。</p>
+      <h1 data-i18n="heroTitle">経理・実務CSV/Excelの文字化け修復・名寄せ・ゼロ落ち防止 ＆ 生成AI向けの可逆ダミー置換をブラウザ完結で。</h1>
+      <p data-i18n="heroSubtitle">ファイル送信ゼロ・外部Cookieゼロ。Shift-JIS/EUC-JP/Mac濁点修復、株式会社/(株)/㈱のあいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、さらにローカル対応表によるAI回答のワンクリック可逆復元まで1画面で完結。</p>
       <div class="trust-row">
         <span class="trust-chip" data-i18n="trustZeroUpload">ファイル送信ゼロ（完全ローカル）</span>
         <span class="trust-chip" data-i18n="trustZeroCookie">外部解析Cookieゼロ（GA4等なし）</span>
@@ -383,7 +383,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>&copy; 2026 Take &mdash; MaskSheet</div>
+      <div>&copy; 2026 Take &mdash; CellCloak</div>
       <div class="footer-links">
         <a href="./legal/privacy.html" data-i18n="footerPrivacy">プライバシーポリシー</a>
         <a href="./legal/terms.html" data-i18n="footerTerms">利用規約</a>
@@ -412,13 +412,13 @@
   <div id="licenseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 data-i18n="licenseModalTitle">MaskSheet Pro ライセンス管理</h3>
+        <h3 data-i18n="licenseModalTitle">CellCloak Pro ライセンス管理</h3>
         <button id="closeLicenseModalBtn" type="button" class="close-btn" aria-label="Close">&times;</button>
       </div>
       <div id="licenseStatusBanner" class="alert-banner info"></div>
       <div class="field-row">
         <label for="licenseKeyInput" class="field-label" data-i18n="licenseKeyLabel">Polar ライセンスキー</label>
-        <input id="licenseKeyInput" type="text" class="text-input" autocomplete="off" spellcheck="false" data-i18n-placeholder="licenseKeyPlaceholder" placeholder="MSKS-XXXX-XXXX-XXXX">
+        <input id="licenseKeyInput" type="text" class="text-input" autocomplete="off" spellcheck="false" data-i18n-placeholder="licenseKeyPlaceholder" placeholder="CCLK-XXXX-XXXX-XXXX">
       </div>
       <div id="licenseFeedback" class="alert-banner danger hidden mt-10"></div>
       <div class="quick-actions mt-12">

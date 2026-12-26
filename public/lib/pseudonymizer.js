@@ -1,5 +1,5 @@
 /**
- * MaskSheet Consistent Reversible Dummy Replacement & Restore Engine
+ * CellCloak Consistent Reversible Dummy Replacement & Restore Engine
  *
  * - Free mode ('mask'): Fixed placeholder redaction ([非公開] / [REDACTED] or category labels).
  * - Pro mode ('dummy'): Consistent pseudonymization across cells, rows, and multiple files
@@ -13,7 +13,7 @@
     if (typeof module !== 'undefined' && module.exports) {
       return require('./detector.js');
     }
-    return root.MaskSheetDetector;
+    return root.CellCloakDetector;
   }
 
   function escapeRegex(str) {
@@ -245,7 +245,7 @@
       }));
       return {
         version: 1,
-        product: 'MaskSheet',
+        product: 'CellCloak',
         createdAt: new Date().toISOString(),
         locale,
         entryCount: entries.length,
@@ -381,6 +381,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetPseudonymizer = api;
+    root.CellCloakPseudonymizer = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

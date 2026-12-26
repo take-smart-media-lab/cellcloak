@@ -1,5 +1,5 @@
 /**
- * MaskSheet Transform Recipes (Presets) Manager
+ * CellCloak Transform Recipes (Presets) Manager
  *
  * Stores reusable cleaning + deduplication + PII masking pipelines locally in localStorage.
  * Pro feature for custom save/import/export; includes built-in starter recipes.
@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  const STORAGE_KEY = 'masksheet_recipes_v1';
+  const STORAGE_KEY = 'cellcloak_recipes_v1';
 
   const BUILTIN_RECIPES = [
     {
@@ -204,6 +204,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetRecipes = api;
+    root.CellCloakRecipes = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

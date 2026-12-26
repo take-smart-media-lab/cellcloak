@@ -64,7 +64,7 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(tokusho.includes('take.app.support@gmail.com'));
   });
 
-  it('keeps production ALLOW_LOCAL_DEMO_PRO disabled, locks MaskSheet Benefit UUID, and embeds zero secrets', () => {
+  it('keeps production ALLOW_LOCAL_DEMO_PRO disabled, locks CellCloak Benefit UUID, and embeds zero secrets', () => {
     const config = require('../public/lib/config.js');
     assert.equal(config.ALLOW_LOCAL_DEMO_PRO, false);
     assert.equal(config.ORGANIZATION_ID, 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a');
@@ -75,6 +75,7 @@ describe('Security, Privacy & Legal Static Compliance', () => {
       if (file.includes('tests')) continue;
       const content = fs.readFileSync(file, 'utf8');
       assert.equal(/polar_oat_[A-Za-z0-9]+|sk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+/.test(content), false, `Secret pattern in ${file}`);
+      assert.equal(/mask\s*sheet/i.test(content), false, `Old colliding brand name found in ${file}`);
     }
   });
 });

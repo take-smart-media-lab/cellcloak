@@ -1,5 +1,5 @@
 /**
- * MaskSheet Zero-Dependency Native Excel (.xlsx) & ZIP Writer
+ * CellCloak Zero-Dependency Native Excel (.xlsx) & ZIP Writer
  *
  * Adapted from proven zero-dep OOXML & Store-mode ZIP builder.
  * Highlights:
@@ -283,10 +283,10 @@
   function buildTableXlsx(sheetsInput, options) {
     const opts = options || {};
     const rawSheets = Array.isArray(sheetsInput) && sheetsInput.length > 0 && Array.isArray(sheetsInput[0])
-      ? [{ name: opts.sheetName || 'MaskSheet', grid: sheetsInput }]
+      ? [{ name: opts.sheetName || 'CellCloak', grid: sheetsInput }]
       : Array.isArray(sheetsInput) && sheetsInput.length > 0
         ? sheetsInput
-        : [{ name: 'MaskSheet', grid: [] }];
+        : [{ name: 'CellCloak', grid: [] }];
 
     const usedNames = new Set();
     const sheets = rawSheets.map((s, idx) => ({
@@ -403,6 +403,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    root.MaskSheetXlsxWriter = api;
+    root.CellCloakXlsxWriter = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);
