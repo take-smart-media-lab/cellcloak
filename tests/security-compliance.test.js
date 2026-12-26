@@ -103,6 +103,7 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'robots.txt')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'sitemap.xml')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.html')));
     assert.ok(html.includes('property="og:image"'));
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
     assert.ok(html.includes('name="twitter:creator" content="@Takeappproject"'));
