@@ -104,6 +104,19 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'sitemap.xml')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.html')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.js')));
+
+    // Verify suite.html semantic landmarks and 100% JA/EN i18n parity
+    const suiteHtml = fs.readFileSync(path.join(ROOT, 'public', 'suite.html'), 'utf8');
+    const suiteI18n = require('../public/suite.js');
+    assert.ok(suiteHtml.includes('<main id="main-content">'));
+    assert.equal(suiteHtml.includes('セルクローク'), false);
+    const suiteKeys = [...new Set([...suiteHtml.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];
+    assert.ok(suiteKeys.length >= 25);
+    for (const key of suiteKeys) {
+      assert.ok(suiteI18n.MESSAGES.ja[key] !== undefined, `Missing suite JA i18n key: ${key}`);
+      assert.ok(suiteI18n.MESSAGES.en[key] !== undefined, `Missing suite EN i18n key: ${key}`);
+    }
     assert.ok(html.includes('property="og:image"'));
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
     assert.ok(html.includes('name="twitter:creator" content="@Takeappproject"'));

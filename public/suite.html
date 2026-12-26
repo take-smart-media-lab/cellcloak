@@ -7,7 +7,7 @@
   <meta name="description" content="社内データを一切外部送信しない100%ブラウザ完結の実務・AIツール群。CellCloak（CSV/Excel修復・名寄せ・AI可逆置換）、MaskClean、GuideClean。">
   <link rel="canonical" href="https://cellcloak.pages.dev/suite.html">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Take Local Tools">
+  <meta property="og:site_name" content="Take Software Studio">
   <meta property="og:title" content="Take — 100% ローカル実務＆AIツール群（CellCloak / MaskClean / GuideClean）">
   <meta property="og:description" content="ファイル送信ゼロ・外部解析Cookieゼロ。日本の実務CSV/Excel修復や生成AI前の機密保護をブラウザ内だけで完結させるツール群。">
   <meta property="og:url" content="https://cellcloak.pages.dev/suite.html">
@@ -19,111 +19,479 @@
   <link rel="stylesheet" href="./suite.css">
 </head>
 <body>
-  <div class="suite-shell">
-    <header class="suite-topbar">
-      <a href="./index.html" class="suite-brand">
-        <img src="./assets/favicon.svg" alt="Take">
-        <span>Take &mdash; 100% Local Tools</span>
+  <a href="#main-content" class="skip-link" data-i18n="skipToMain">メインコンテンツへ移動</a>
+
+  <!-- STICKY TRANSLUCENT STUDIO HEADER -->
+  <header class="studio-header">
+    <div class="studio-container studio-header-inner">
+      <a href="./suite.html" class="studio-wordmark" aria-label="Take Software Studio">
+        <svg class="studio-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#14182B"/>
+          <rect x="7" y="8" width="18" height="4.2" rx="1.5" fill="#F7F5F0"/>
+          <rect x="13.9" y="14.5" width="4.2" height="9.5" rx="1.5" fill="#F7F5F0"/>
+          <rect x="7" y="14.5" width="4.5" height="4.2" rx="1.2" fill="#3B49DF"/>
+          <circle cx="22.8" cy="22" r="2.2" fill="#F2B950"/>
+        </svg>
+        <span class="studio-name">TAKE</span>
+        <span class="studio-divider" aria-hidden="true"></span>
+        <span class="studio-sub">LOCAL-FIRST STUDIO</span>
       </a>
-      <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn">X (@Takeappproject)</a>
-    </header>
 
-    <section class="suite-hero">
-      <span class="suite-eyebrow">100% LOCAL · ZERO UPLOADS · ZERO COOKIES</span>
-      <h1>社内データを外に出さない、日本実務＆生成AIツール群</h1>
-      <p>個人開発スタジオ <strong>Take</strong> が開発する全製品は、ファイルや画面データを一切外部サーバーへ送信せず、あなたのPC内ブラウザだけで処理を完結させる設計（Local-First / Zero Tracking）で統一しています。</p>
-      <div class="suite-pills">
-        <span class="suite-pill">データ送信ゼロ（100% ブラウザ処理）</span>
-        <span class="suite-pill">外部Cookie・GA4ゼロ</span>
-        <span class="suite-pill">買い切り＆サブスク対応（Polar）</span>
+      <nav class="studio-nav" aria-label="Studio navigation">
+        <a href="#products" class="studio-nav-link" data-i18n="navProducts">製品一覧</a>
+        <a href="#architecture" class="studio-nav-link" data-i18n="navArchitecture">設計原則</a>
+        <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="studio-nav-link">X (@Takeappproject)</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="suiteLangJaBtn" type="button" class="lang-btn active" aria-pressed="true">日本語</button>
+          <button id="suiteLangEnBtn" type="button" class="lang-btn" aria-pressed="false">EN</button>
+        </div>
+        <a href="./index.html" class="btn btn-primary btn-sm">
+          <span data-i18n="navOpenCellCloak">CellCloak を開く</span>
+          <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- UNBOXED EDITORIAL STUDIO HERO -->
+    <section class="editorial-hero" aria-labelledby="heroHeading">
+      <div class="studio-container">
+        <p class="hero-kicker">
+          <span class="gold-square" aria-hidden="true"></span>
+          <span>TAKE SOFTWARE STUDIO &middot; 100% BROWSER-LOCAL</span>
+        </p>
+
+        <h1 id="heroHeading" class="hero-display">
+          <span data-i18n="heroLine1">機密を、外に出さない。</span>
+          <span class="hero-display-sub" data-i18n="heroLine2">日本の実務と生成AIのための、完全ローカル道具群。</span>
+        </h1>
+
+        <p class="hero-thesis" data-i18n="heroThesis">CSV修復・名寄せから画面マスキング、手順書エビデンス自動生成まで。個人開発スタジオ Take の全製品は、業務データを外部サーバーへ一切送信せず、あなたのブラウザ内メモリだけで処理を完結させます。</p>
+
+        <div class="hero-actions">
+          <a href="./index.html" class="btn btn-primary btn-lg">
+            <span data-i18n="heroCtaPrimary">CellCloak を無料で開く（ログイン不要）</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="#products" class="btn btn-lg">
+            <span data-i18n="heroCtaSecondary">全3製品を見る</span>
+            <span aria-hidden="true">&darr;</span>
+          </a>
+          <span class="hero-action-note" data-i18n="heroNote">登録不要 · 0バイト送信 · 外部Cookieゼロ</span>
+        </div>
+
+        <!-- DEEP INK MIDNIGHT PROOF LEDGER -->
+        <dl class="proof-ledger" aria-label="Zero-Upload Architecture Proof">
+          <div class="proof-cell">
+            <dt>0 BYTES</dt>
+            <dd>
+              <strong data-i18n="proof1Title">外部アップロードゼロ</strong>
+              <span data-i18n="proof1Sub">全処理がブラウザ内メモリ完結</span>
+            </dd>
+          </div>
+          <div class="proof-cell">
+            <dt>connect-src 'self'</dt>
+            <dd>
+              <strong data-i18n="proof2Title">CSP による通信遮断</strong>
+              <span data-i18n="proof2Sub">DevTools で送信ゼロを検証可能</span>
+            </dd>
+          </div>
+          <div class="proof-cell">
+            <dt>0 TRACKERS</dt>
+            <dd>
+              <strong data-i18n="proof3Title">GA4・広告Cookie排除</strong>
+              <span data-i18n="proof3Sub">外部CDN・外部フォントも不使用</span>
+            </dd>
+          </div>
+          <div class="proof-cell">
+            <dt>JP-FIRST</dt>
+            <dd>
+              <strong data-i18n="proof4Title">日本実務ネイティブ</strong>
+              <span data-i18n="proof4Sub">CP932・Mac濁点・先頭ゼロ・T+13桁</span>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <section class="products-grid" aria-label="Take product suite">
-      <article class="product-card featured">
-        <div>
-          <div class="product-meta-row">
-            <span class="product-type web">WEB APP</span>
-            <span class="product-type">Free $0 / Pro</span>
+    <!-- SECTION 01: ASYMMETRIC BENTO PRODUCT SUITE -->
+    <section id="products" class="studio-section" aria-labelledby="productsHeading">
+      <div class="studio-container">
+        <div class="section-band-header">
+          <div>
+            <div class="section-index">01 // PRODUCT SUITE</div>
+            <h2 id="productsHeading" class="section-heading" data-i18n="secProductsHeading">ローカル完結プロダクト一覧</h2>
           </div>
-          <h2>CellCloak</h2>
-          <p class="product-tagline">CSV・Excel文字化け修復、名寄せ、先頭ゼロ死守 ＆ 生成AI向け可逆ダミー置換</p>
-          <ul class="product-bullets">
-            <li>Shift-JIS / EUC-JP / Mac濁点（NFD→NFC）を自動修復</li>
-            <li>先頭ゼロ保持のネイティブ .xlsx ＆ CP932 出力</li>
-            <li>株式会社/(株)/㈱のあいまい名寄せ・重複統合</li>
-            <li>社名・金額・T番号を一貫ダミー化 → AI回答を1クリック復元</li>
-          </ul>
+          <span class="section-index">3 TOOLS · ZERO CLOUD</span>
         </div>
-        <a href="./index.html" class="btn btn-primary">CellCloak を無料で開く（ログイン不要） &rarr;</a>
-      </article>
 
-      <article class="product-card">
-        <div>
-          <div class="product-meta-row">
-            <span class="product-type">CHROME EXTENSION</span>
-            <span class="product-type">Local PII</span>
-          </div>
-          <h2>MaskClean</h2>
-          <p class="product-tagline">ブラウザ画面上の個人情報・機密データをローカルで即座に自動マスキング</p>
-          <ul class="product-bullets">
-            <li>画面共有・スクショ・録画前の機密情報をワンクリック保護</li>
-            <li>メール・電話・金額・インボイス番号・社名等を端末内検出</li>
-            <li>外部サーバー送信ゼロ・オフライン環境でも動作</li>
-          </ul>
-        </div>
-        <!-- Replace href with Chrome Web Store URL once published/pinned -->
-        <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn">最新情報・公開リンク（@Takeappproject）</a>
-      </article>
+        <div class="products-grid">
+          <!-- 01 FLAGSHIP FULL-WIDTH SHOWCASE: CellCloak -->
+          <article class="product-card featured">
+            <div class="featured-copy">
+              <div>
+                <div class="product-meta-row">
+                  <div class="product-meta-badges">
+                    <span class="index-tag">01</span>
+                    <span class="product-type web">WEB APP · LIVE</span>
+                    <span class="product-type pro">Free $0 / Pro</span>
+                  </div>
+                  <span class="product-status-dot" data-i18n="statusLive">今すぐ利用可能</span>
+                </div>
 
-      <article class="product-card">
-        <div>
-          <div class="product-meta-row">
-            <span class="product-type">CHROME EXTENSION</span>
-            <span class="product-type">Evidence .xlsx</span>
-          </div>
-          <h2>GuideClean</h2>
-          <p class="product-tagline">クリック操作から手順書＆テストエビデンスを自動記録・機密ぼかし＆Excel出力</p>
-          <ul class="product-bullets">
-            <li>画面遷移と操作ステップを自動でキャプチャ＆注釈付与</li>
-            <li>日本実務の機密情報をローカル検出してぼかし処理</li>
-            <li>印刷崩れしにくいネイティブ .xlsx エビデンスをゼロ依存生成</li>
-          </ul>
-        </div>
-        <!-- Replace href with Chrome Web Store URL once published/pinned -->
-        <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn">最新情報・公開リンク（@Takeappproject）</a>
-      </article>
-    </section>
+                <div class="product-title-row">
+                  <img src="./assets/favicon.svg" alt="" aria-hidden="true" class="product-icon">
+                  <h3>CellCloak</h3>
+                </div>
+                <p class="product-tagline" data-i18n="ccTagline">CSV・Excel文字化け修復、名寄せ、先頭ゼロ死守 ＆ 生成AI向け可逆ダミー置換</p>
+                <ul class="product-bullets">
+                  <li data-i18n="ccB1">Shift-JIS / EUC-JP / Mac濁点（NFD→NFC）を自動修復</li>
+                  <li data-i18n="ccB2">先頭ゼロ保持のネイティブ .xlsx ＆ CP932 出力</li>
+                  <li data-i18n="ccB3">株式会社/(株)/㈱のあいまい名寄せ・重複統合</li>
+                  <li data-i18n="ccB4">社名・金額・T番号を一貫ダミー化 → AI回答を1クリック復元</li>
+                </ul>
+              </div>
 
-    <section class="principles-card">
-      <h2>3 製品に共通する設計原則 / Shared Architecture</h2>
-      <div class="principles-grid">
-        <div class="principle-item">
-          <strong>1. 物理的な送信ゼロ設計</strong>
-          <p>業務ファイル・画面データ・復元対応表はすべてブラウザ内メモリで完結。CellCloak では CSP <code>connect-src 'self'</code> により外部通信自体を遮断しています。</p>
-        </div>
-        <div class="principle-item">
-          <strong>2. 外部ライブラリ＆トラッカー排除</strong>
-          <p>GA4・広告 Cookie・不要な外部 CDN を使わず、サプライチェーン攻撃リスクとページ読込の重さを根本から抑えています。</p>
-        </div>
-        <div class="principle-item">
-          <strong>3. 日本の実務現場ファースト</strong>
-          <p>Shift-JIS (CP932)、Mac 濁点分離、先頭ゼロ落ち、インボイス T+13 桁、株式会社/(株)/㈱ 表記揺れなど、日本の現場で毎日起きる課題に焦点を絞っています。</p>
+              <div>
+                <a href="./index.html" class="btn btn-primary btn-lg btn-full">
+                  <span data-i18n="ccCta">CellCloak を無料で開く（ログイン不要）</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- CELLCLOAK MINIATURE WORKBENCH PREVIEW -->
+            <div class="preview-stage preview-stage-featured" role="img" aria-label="CellCloak preview: zero-locked 00101, reversible company cloaking, zero bytes sent">
+              <div class="mock-window" aria-hidden="true">
+                <div class="mock-chrome">
+                  <div class="mock-dots">
+                    <span class="mock-dot mock-dot-gold"></span>
+                    <span class="mock-dot"></span>
+                    <span class="mock-dot"></span>
+                  </div>
+                  <div class="mock-url">cellcloak.pages.dev</div>
+                  <span class="mock-badge-zero">0 BYTES SENT</span>
+                </div>
+
+                <div class="mock-cc-toolbar">
+                  <span class="mock-cc-file">invoices_2026Q1.csv</span>
+                  <span class="mock-cc-chip">CP932 → UTF-8 / NFC</span>
+                </div>
+
+                <div class="mock-cc-head">
+                  <span>A: CODE</span>
+                  <span>B: ENTITY (REVERSIBLE)</span>
+                  <span>C: AMOUNT</span>
+                </div>
+
+                <div class="mock-cc-row">
+                  <div class="mock-cc-cell-zero">
+                    <span class="mock-mono-strong">00101</span>
+                    <span class="mock-zero-lock">0-LOCK</span>
+                  </div>
+                  <div class="mock-cc-transform">
+                    <span class="mock-before">株式会社山田商事</span>
+                    <span class="mock-arrow">&rarr;</span>
+                    <span class="mock-after">会社_001</span>
+                  </div>
+                  <div class="mock-cc-num">¥1,280,000</div>
+                </div>
+
+                <div class="mock-cc-row">
+                  <div class="mock-cc-cell-zero">
+                    <span class="mock-mono-strong">00101</span>
+                    <span class="mock-zero-lock">0-LOCK</span>
+                  </div>
+                  <div class="mock-cc-transform">
+                    <span class="mock-before">(株)山田商事</span>
+                    <span class="mock-arrow">&rarr;</span>
+                    <span class="mock-after">会社_001</span>
+                  </div>
+                  <div class="mock-cc-num">¥420,000</div>
+                </div>
+
+                <div class="mock-cc-row mock-cc-row-muted">
+                  <div class="mock-cc-cell-zero">
+                    <span class="mock-mono-strong">00208</span>
+                  </div>
+                  <div class="mock-cc-transform">
+                    <span class="mock-before">T1234567890123</span>
+                    <span class="mock-arrow">&rarr;</span>
+                    <span class="mock-after mock-after-plum">T0000000000001</span>
+                  </div>
+                  <div class="mock-cc-num">¥890,000</div>
+                </div>
+
+                <div class="mock-cc-footer">
+                  <span class="mock-cc-stat">Nayose <strong>Merged</strong> · Zero-Safe <strong>ON</strong></span>
+                  <span class="mock-cc-pill">.xlsx / 1-Click Restore</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 COMPANION EXTENSION: MaskClean -->
+          <article class="product-card">
+            <div class="preview-stage preview-stage-mask" role="img" aria-label="MaskClean preview: automatic on-device PII masking overlay in browser">
+              <div class="mock-window" aria-hidden="true">
+                <div class="mock-chrome">
+                  <div class="mock-dots">
+                    <span class="mock-dot mock-dot-gold"></span>
+                    <span class="mock-dot"></span>
+                    <span class="mock-dot"></span>
+                  </div>
+                  <div class="mock-url">crm.internal / invoice / #0418</div>
+                  <span class="mock-ext-pill">MaskClean ON</span>
+                </div>
+
+                <div class="mock-mc-body">
+                  <div class="mock-mc-scanline"></div>
+                  <div class="mock-mc-header">
+                    <span class="mock-mc-doc-title">Invoice #INV-2026-0418</span>
+                    <span class="mock-mc-count">4 PII CLOAKED</span>
+                  </div>
+
+                  <div class="mock-mc-grid">
+                    <div class="mock-mc-field">
+                      <span class="mock-mc-label">CLIENT</span>
+                      <span class="mock-cloak-bar">
+                        <span class="mock-cloak-blur">株式会社山田商事</span>
+                        <span class="mock-cloak-tag">COMPANY</span>
+                      </span>
+                    </div>
+                    <div class="mock-mc-field">
+                      <span class="mock-mc-label">EMAIL</span>
+                      <span class="mock-cloak-bar">
+                        <span class="mock-cloak-blur">sato@yamada.co.jp</span>
+                        <span class="mock-cloak-tag">EMAIL</span>
+                      </span>
+                    </div>
+                    <div class="mock-mc-field">
+                      <span class="mock-mc-label">AMOUNT</span>
+                      <span class="mock-cloak-bar">
+                        <span class="mock-cloak-blur">¥1,280,000</span>
+                        <span class="mock-cloak-tag">AMOUNT</span>
+                      </span>
+                    </div>
+                    <div class="mock-mc-field">
+                      <span class="mock-mc-label">TAX ID</span>
+                      <span class="mock-cloak-bar">
+                        <span class="mock-cloak-blur">T1234567890123</span>
+                        <span class="mock-cloak-tag">T-NO</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-card-body">
+              <div>
+                <div class="product-meta-row">
+                  <div class="product-meta-badges">
+                    <span class="index-tag">02</span>
+                    <span class="product-type plum">CHROME EXTENSION</span>
+                    <span class="product-type">Local PII</span>
+                  </div>
+                </div>
+
+                <div class="product-title-row">
+                  <svg class="product-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect width="36" height="36" rx="9" fill="#14182B"/>
+                    <rect x="8" y="9" width="20" height="4" rx="2" fill="#F7F5F0" fill-opacity="0.35"/>
+                    <rect x="8" y="16" width="16" height="5" rx="2" fill="#7444D9"/>
+                    <rect x="8" y="23" width="12" height="4" rx="2" fill="#3B49DF"/>
+                    <circle cx="26" cy="25" r="2.5" fill="#F2B950"/>
+                  </svg>
+                  <h3>MaskClean</h3>
+                </div>
+                <p class="product-tagline" data-i18n="mcTagline">ブラウザ画面上の個人情報・機密データをローカルで即座に自動マスキング</p>
+                <ul class="product-bullets">
+                  <li data-i18n="mcB1">画面共有・スクショ・録画前の機密情報をワンクリック保護</li>
+                  <li data-i18n="mcB2">メール・電話・金額・インボイス番号・社名等を端末内検出</li>
+                  <li data-i18n="mcB3">外部サーバー送信ゼロ・オフライン環境でも動作</li>
+                </ul>
+              </div>
+
+              <p class="product-benefit-note" data-i18n="mcBenefit">画面共有・録画前の機密マスクをワンクリック自動化</p>
+              <!-- Replace href with Chrome Web Store URL when pinning store link -->
+              <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn btn-full">
+                <span data-i18n="mcCta">MaskClean の公開・更新を @Takeappproject で見る</span>
+                <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 03 COMPANION EXTENSION: GuideClean -->
+          <article class="product-card">
+            <div class="preview-stage preview-stage-guide" role="img" aria-label="GuideClean preview: Step 01 click capture and redaction exported directly to .xlsx evidence sheet">
+              <div class="mock-gc-flow" aria-hidden="true">
+                <div class="mock-gc-step">
+                  <div class="mock-gc-step-head">
+                    <span class="mock-step-badge">STEP 01</span>
+                    <span class="mock-gc-step-act">Approve Click</span>
+                  </div>
+                  <div class="mock-gc-frame">
+                    <div class="mock-gc-mini-bar">
+                      <span class="mock-gc-mini-dot"></span>
+                      <span class="mock-gc-mini-dot"></span>
+                      <span class="mock-gc-mini-line"></span>
+                    </div>
+                    <div class="mock-gc-mini-rows">
+                      <span class="mock-gc-redacted"></span>
+                      <span class="mock-gc-skeleton"></span>
+                    </div>
+                    <div class="mock-gc-target-row">
+                      <span class="mock-gc-btn-cap">Approve</span>
+                      <span class="mock-gc-click-ring"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mock-gc-connector">&rarr;</div>
+
+                <div class="mock-gc-xlsx">
+                  <div class="mock-gc-xlsx-head">
+                    <span class="mock-gc-xlsx-name">evidence_01.xlsx</span>
+                    <span class="mock-gc-export-pill">Export .xlsx</span>
+                  </div>
+                  <div class="mock-gc-grid">
+                    <div class="mock-gc-ghead">
+                      <span></span>
+                      <span>A</span>
+                      <span>B</span>
+                    </div>
+                    <div class="mock-gc-grow">
+                      <span class="mock-gc-rnum">1</span>
+                      <span class="mock-gc-gcell mock-gc-gcell-bold">No.</span>
+                      <span class="mock-gc-gcell mock-gc-gcell-bold">Step &amp; Evidence</span>
+                    </div>
+                    <div class="mock-gc-grow">
+                      <span class="mock-gc-rnum">2</span>
+                      <span class="mock-gc-gcell mock-gc-gcell-step">01</span>
+                      <span class="mock-gc-gcell mock-gc-gcell-shot">
+                        <span class="mock-gc-thumb">
+                          <span class="mock-gc-thumb-blur"></span>
+                          <span class="mock-gc-thumb-mark"></span>
+                        </span>
+                        <span class="mock-gc-thumb-tag">PII Blurred</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-card-body">
+              <div>
+                <div class="product-meta-row">
+                  <div class="product-meta-badges">
+                    <span class="index-tag">03</span>
+                    <span class="product-type pro">CHROME EXTENSION</span>
+                    <span class="product-type">Evidence .xlsx</span>
+                  </div>
+                </div>
+
+                <div class="product-title-row">
+                  <svg class="product-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect width="36" height="36" rx="9" fill="#14182B"/>
+                    <rect x="8" y="9" width="20" height="12" rx="3" fill="#F7F5F0" fill-opacity="0.2" stroke="#F7F5F0" stroke-width="1.8"/>
+                    <rect x="11" y="13" width="10" height="3" rx="1.5" fill="#3B49DF"/>
+                    <rect x="8" y="24" width="13" height="3.5" rx="1.75" fill="#F7F5F0"/>
+                    <circle cx="26" cy="25.5" r="2.5" fill="#F2B950"/>
+                  </svg>
+                  <h3>GuideClean</h3>
+                </div>
+                <p class="product-tagline" data-i18n="gcTagline">クリック操作から手順書＆テストエビデンスを自動記録・機密ぼかし＆Excel出力</p>
+                <ul class="product-bullets">
+                  <li data-i18n="gcB1">画面遷移と操作ステップを自動でキャプチャ＆注釈付与</li>
+                  <li data-i18n="gcB2">日本実務の機密情報をローカル検出してぼかし処理</li>
+                  <li data-i18n="gcB3">印刷崩れしにくいネイティブ .xlsx エビデンスをゼロ依存生成</li>
+                </ul>
+              </div>
+
+              <p class="product-benefit-note" data-i18n="gcBenefit">クリック操作からぼかし済み .xlsx 手順書を自動生成</p>
+              <!-- Replace href with Chrome Web Store URL when pinning store link -->
+              <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn btn-full">
+                <span data-i18n="gcCta">GuideClean の公開・更新を @Takeappproject で見る</span>
+                <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+              </a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <footer class="suite-footer">
-      <div>&copy; 2026 Take &mdash; Local-First Tools</div>
+    <!-- SECTION 02: DEEP INK MIDNIGHT SHARED ARCHITECTURE BAND -->
+    <section id="architecture" class="studio-section" aria-labelledby="archHeading">
+      <div class="studio-container">
+        <div class="principles-band">
+          <div class="principles-header">
+            <span class="section-index-dark">02 // SHARED ARCHITECTURE</span>
+            <h2 id="archHeading" data-i18n="archHeading">3 製品に共通する設計原則</h2>
+          </div>
+
+          <div class="principles-grid">
+            <article class="principle-item">
+              <span class="principle-index">01</span>
+              <h3 data-i18n="p1Title">物理的な送信ゼロ設計</h3>
+              <p>
+                <span data-i18n="p1BodyA">業務ファイル・画面データ・復元対応表はすべてブラウザ内メモリで完結。CellCloak では CSP </span>
+                <code class="code-chip-dark">connect-src 'self'</code>
+                <span data-i18n="p1BodyB"> により外部通信自体を技術的に遮断しています。</span>
+              </p>
+            </article>
+
+            <article class="principle-item">
+              <span class="principle-index">02</span>
+              <h3 data-i18n="p2Title">外部ライブラリ＆トラッカー排除</h3>
+              <p data-i18n="p2Body">GA4・広告 Cookie・不要な外部 CDN を使わず、サプライチェーン攻撃リスクとページ読込の重さを根本から抑えています。</p>
+            </article>
+
+            <article class="principle-item">
+              <span class="principle-index">03</span>
+              <h3 data-i18n="p3Title">日本の実務現場ファースト</h3>
+              <p data-i18n="p3Body">Shift-JIS (CP932)、Mac 濁点分離、先頭ゼロ落ち、インボイス T+13 桁、株式会社/(株)/㈱ 表記揺れなど、日本の現場で毎日起きる課題に焦点を絞っています。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- PRE-FOOTER STUDIO CTA STRIP -->
+        <div class="studio-cta-band">
+          <div class="studio-cta-copy">
+            <h2 data-i18n="ctaHeading">最新の開発ログ・公開案内・機能要望は X (@Takeappproject) へ</h2>
+            <p data-i18n="ctaSub">個人開発スタジオ Take のアップデート速報や、実務で困っている CSV / Excel の改善リクエストを受け付けています。</p>
+          </div>
+          <div class="studio-cta-actions">
+            <a href="./index.html" class="btn btn-primary">
+              <span data-i18n="ctaLaunch">CellCloak を無料で起動</span>
+              <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" class="btn">
+              <span data-i18n="ctaFollowX">X (@Takeappproject) を見る</span>
+              <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="suite-footer">
+    <div class="studio-container suite-footer-inner">
+      <div>&copy; 2026 Take &mdash; Local-First Software Studio</div>
       <div class="suite-footer-links">
         <a href="./index.html">CellCloak</a>
-        <a href="./legal/privacy.html">プライバシーポリシー</a>
-        <a href="./legal/terms.html">利用規約</a>
-        <a href="./legal/tokushoho.html">特定商取引法に基づく表記</a>
+        <a href="./legal/privacy.html" data-i18n="footerPrivacy">プライバシーポリシー</a>
+        <a href="./legal/terms.html" data-i18n="footerTerms">利用規約</a>
+        <a href="./legal/tokushoho.html" data-i18n="footerTokushoho">特定商取引法に基づく表記</a>
         <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer">X (@Takeappproject)</a>
         <a href="mailto:take.app.support@gmail.com">take.app.support@gmail.com</a>
       </div>
-    </footer>
-  </div>
+    </div>
+  </footer>
+
+  <script src="./suite.js" defer></script>
 </body>
 </html>
