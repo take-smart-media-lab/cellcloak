@@ -1,0 +1,13 @@
+{
+  "name": "masksheet",
+  "version": "1.0.0",
+  "description": "100% browser-only Japanese/English CSV & Excel mojibake repair, fuzzy deduplication, and reversible AI PII pseudonymization tool.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "Proprietary"
+}

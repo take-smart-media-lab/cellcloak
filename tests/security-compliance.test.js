@@ -1,0 +1,77 @@
+'use strict';
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function walkFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+describe('Security, Privacy & Legal Static Compliance', () => {
+  const publicFiles = walkFiles(path.join(ROOT, 'public'));
+
+  it('contains zero analytics trackers, GA4, external CDN scripts, or inline style/script violations', () => {
+    for (const file of publicFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      assert.equal(/googletagmanager|gtag\(|google-analytics|fbq\(|clarity\.ms|hotjar/i.test(content), false, `Tracker found in ${file}`);
+      assert.equal(/https:\/\/fonts\.googleapis\.com|https:\/\/cdn\.jsdelivr|https:\/\/unpkg\.com/i.test(content), false, `External CDN found in ${file}`);
+      if (file.endsWith('.html')) {
+        assert.equal(/\sonclick=|\sonchange=|\sonload=/i.test(content), false, `Inline event handler in ${file}`);
+        assert.equal(/\sstyle="/i.test(content), false, `Inline style attribute in ${file}`);
+      }
+      if (file.endsWith('.js')) {
+        assert.equal(/\.innerHTML\s*=/.test(content), false, `Unsafe innerHTML assignment in ${file}`);
+        assert.equal(/\beval\s*\(|new\s+Function\s*\(/.test(content), false, `Dynamic code eval in ${file}`);
+      }
+    }
+  });
+
+  it('ships strict CSP _headers blocking external network connections', () => {
+    const headers = fs.readFileSync(path.join(ROOT, 'public', '_headers'), 'utf8');
+    assert.ok(headers.includes("connect-src 'self'"));
+    assert.ok(headers.includes("script-src 'self'"));
+    assert.ok(headers.includes("style-src 'self'"));
+    assert.ok(headers.includes('X-Frame-Options: DENY'));
+  });
+
+  it('contains required legal disclosures in Privacy, Terms, and Tokushoho', () => {
+    const privacy = fs.readFileSync(path.join(ROOT, 'public', 'legal', 'privacy.html'), 'utf8');
+    const terms = fs.readFileSync(path.join(ROOT, 'public', 'legal', 'terms.html'), 'utf8');
+    const tokusho = fs.readFileSync(path.join(ROOT, 'public', 'legal', 'tokushoho.html'), 'utf8');
+
+    assert.ok(privacy.includes('take.app.support@gmail.com'));
+    assert.ok(privacy.includes('Polar'));
+    assert.ok(privacy.includes('Privacy Policy'));
+
+    assert.ok(terms.includes('Merchant of Record'));
+    assert.ok(terms.includes('適格請求書'));
+    assert.ok(terms.includes('12 ヶ月間'));
+    assert.ok(terms.includes('Terms of Service'));
+
+    assert.ok(tokusho.includes('Take'));
+    assert.ok(tokusho.includes('請求があった場合、遅滞なく電子メールにて開示いたします'));
+    assert.ok(tokusho.includes('適格請求書（インボイスT番号）の発行には対応しておりません'));
+    assert.ok(tokusho.includes('take.app.support@gmail.com'));
+  });
+
+  it('keeps production ALLOW_LOCAL_DEMO_PRO disabled and embeds zero secrets', () => {
+    const config = require('../public/lib/config.js');
+    assert.equal(config.ALLOW_LOCAL_DEMO_PRO, false);
+    assert.equal(config.ORGANIZATION_ID, 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a');
+    for (const file of walkFiles(ROOT)) {
+      if (file.includes('tests')) continue;
+      const content = fs.readFileSync(file, 'utf8');
+      assert.equal(/polar_oat_[A-Za-z0-9]+|sk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+/.test(content), false, `Secret pattern in ${file}`);
+    }
+  });
+});

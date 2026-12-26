@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー / Privacy Policy — MaskSheet</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./legal.css">
+</head>
+<body>
+  <div class="legal-shell">
+    <div class="back-bar">
+      <a href="../index.html">&larr; MaskSheet へ戻る / Back to MaskSheet</a>
+      <a href="#en">English Version &darr;</a>
+    </div>
+
+    <article class="legal-card">
+      <h1>プライバシーポリシー（日本語）</h1>
+      <div class="updated">最終更新日: 2026年12月27日 ／ 運営者: Take</div>
+
+      <div class="notice-box">
+        <strong>要点：</strong> MaskSheet は 100% ブラウザ完結型（ローカル処理）の Web アプリケーションです。お客様が読み込んだ CSV・TSV・Excel ファイルの内容、変換結果、および可逆復元用のローカル対応表 JSON は、<strong>一切サーバーへ送信・保存されません</strong>。また、Google Analytics（GA4）等の外部解析 Cookie・広告トラッカーも一切使用していません。
+      </div>
+
+      <h2>1. データのローカル処理（サーバー送信ゼロ）</h2>
+      <p>MaskSheet で行うすべてのデータ処理（文字コード自動判別・修復、Mac 濁点 NFD→NFC 修復、整形、名寄せ、個人情報（PII）検出・ダミー置換、可逆復元、CSV/XLSX/ZIP 生成）は、お客様のブラウザ内メモリ上のみで完結します。</p>
+      <p>さらに、HTTP レスポンスの Content-Security-Policy（<code>connect-src 'self'</code>）により、ブラウザから外部ドメインへの直接通信を技術的に制限しています。</p>
+
+      <h2>2. ブラウザ内ストレージ（localStorage）の利用</h2>
+      <p>MaskSheet は外部 Cookie を使用せず、利便性維持のため以下の最小限の設定情報のみをお客様のブラウザ内 <code>localStorage</code> に保存します。ブラウザ設定からいつでも消去可能です。</p>
+      <ul>
+        <li>表示言語設定（日本語 / English）</li>
+        <li>Pro 版ライセンスキー、端末有効化 ID（Activation ID）、および最終検証日時</li>
+        <li>お客様が保存した変換レシピ（プリセット設定）</li>
+      </ul>
+      <p>なお、読み込んだファイルデータやローカル対応表 JSON は <code>localStorage</code> へ自動保存せず、タブを閉じるとメモリから破棄されます。</p>
+
+      <h2>3. Pro ライセンス認証時の通信</h2>
+      <p>Pro プランのライセンスキー有効化・検証・解除を行う場合に限り、MaskSheet は同一オリジンのプロキシエンドポイント（<code>/api/license/*</code>、Cloudflare Pages Functions 上で動作）を経由して決済プラットフォーム Polar（Polar Software, Inc.）の License Key API へ以下のみを送信します。</p>
+      <ul>
+        <li>入力されたライセンスキー</li>
+        <li>MaskSheet 用の Organization ID および Activation ID（有効化・解除時）</li>
+      </ul>
+      <p>この通信にお客様のファイル内容や個人データが含まれることは一切ありません。また、当方はプロキシ上でライセンスキーやアクセスログを永続保存しません。</p>
+
+      <h2>4. 決済情報の取り扱い（Merchant of Record）</h2>
+      <p>Pro プランの決済および請求処理は、Merchant of Record（販売代行主体）である <strong>Polar（Polar Software, Inc.）</strong> が直接行います。クレジットカード情報等の決済情報は当方（Take）には一切共有されません。決済に関する個人情報の取り扱いは Polar のプライバシーポリシーに従います。</p>
+
+      <h2>5. 外部解析ツール・広告 Cookie の不使用</h2>
+      <p>MaskSheet は Google Analytics（GA4）、広告ピクセル、行動追跡 Cookie、外部 CDN スクリプトを一切組み込んでいません。</p>
+
+      <h2>6. お問い合わせ</h2>
+      <p>本ポリシーに関するご質問は、下記サポート窓口までご連絡ください。<br>
+      運営者（屋号）: Take<br>
+      メール: <a href="mailto:take.app.support@gmail.com">take.app.support@gmail.com</a></p>
+
+      <hr class="divider" id="en">
+
+      <h1>Privacy Policy (English)</h1>
+      <div class="updated">Last Updated: December 27, 2026 &middot; Operator: Take</div>
+
+      <div class="notice-box">
+        <strong>Summary:</strong> MaskSheet runs 100% locally in your web browser. Your CSV, TSV, and Excel (.xlsx) files, cleaned outputs, and reversible mapping tables are <strong>never uploaded to or stored on any server</strong>. We use zero third-party analytics cookies (no GA4, no ad trackers).
+      </div>
+
+      <h2>1. 100% Local Browser Processing</h2>
+      <p>All file parsing, encoding detection/repair (Shift-JIS, UTF-8, EUC-JP, macOS NFD to NFC), fuzzy deduplication, PII detection, dummy replacement, reversible restoration, and CSV/XLSX/ZIP generation happen strictly in your browser memory. A strict Content-Security-Policy (<code>connect-src 'self'</code>) prevents direct browser connections to external third-party domains.</p>
+
+      <h2>2. Local Browser Storage (localStorage)</h2>
+      <p>MaskSheet uses no tracking cookies. It stores only minimal client-side preferences in your browser's <code>localStorage</code>, which you can clear at any time:</p>
+      <ul>
+        <li>Selected interface language (Japanese / English)</li>
+        <li>Pro license key, device activation ID, and last verification timestamp</li>
+        <li>User-saved transform recipes (presets)</li>
+      </ul>
+      <p>Uploaded files and reversible mapping tables are never written to <code>localStorage</code> and are cleared from memory when you close or reload the tab.</p>
+
+      <h2>3. Pro License Verification Requests</h2>
+      <p>Only when you activate, revalidate, or deactivate a MaskSheet Pro license key does the app send a request to our same-origin proxy (<code>/api/license/*</code> on Cloudflare Pages Functions), which forwards only the license key, MaskSheet Organization ID, and activation ID to Polar's Customer Portal License Key API. No spreadsheet contents or user files are ever transmitted.</p>
+
+      <h2>4. Payments (Polar as Merchant of Record)</h2>
+      <p>All Pro purchases and subscriptions are processed by <strong>Polar (Polar Software, Inc.)</strong> acting as Merchant of Record. Payment card details are handled exclusively by Polar and are never accessible to Take.</p>
+
+      <h2>5. Zero Analytics or Advertising Trackers</h2>
+      <p>MaskSheet does not load Google Analytics (GA4), ad pixels, third-party fonts, or tracking cookies.</p>
+
+      <h2>6. Contact</h2>
+      <p>Operator: Take<br>
+      Support Email: <a href="mailto:take.app.support@gmail.com">take.app.support@gmail.com</a></p>
+
+      <div class="legal-footer">
+        <a href="../index.html">MaskSheet Top</a>
+        <a href="./terms.html">利用規約 / Terms of Service</a>
+        <a href="./tokushoho.html">特定商取引法に基づく表記</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

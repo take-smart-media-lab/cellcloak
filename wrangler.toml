@@ -1,0 +1,11 @@
+name = "masksheet"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[vars]
+POLAR_ORGANIZATION_ID = "fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a"
+# Set comma-separated MaskSheet Polar Benefit UUIDs in Cloudflare Pages Environment Variables
+# once the MaskSheet Monthly ($7) & Lifetime ($39) products are created in Polar:
+# POLAR_ALLOWED_BENEFIT_IDS = "uuid-monthly-or-shared,uuid-lifetime"
+# Optional comma-separated extra allowed origins (same-origin is always allowed):
+# ALLOWED_ORIGINS = "https://masksheet.app,https://www.masksheet.app"
