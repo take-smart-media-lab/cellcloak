@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macの濁点分離（NFD→NFC：ハ゛ックアッフ゜）CSV・Excelを一括修復 — CellCloak</title>
+  <meta name="description" content="macOSから送られたCSV・Excelで「ハ゛ックアッフ゜」「テ゛ータ」のように濁点・半濁点が分離するNFD問題を、ブラウザ内だけで一括NFC正規化して修復する方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.pages.dev/guides/mac-dakuten-nfd.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="Macの濁点分離（NFD→NFC）CSV・Excelを一括修復 — CellCloak">
+  <meta property="og:description" content="VLOOKUPや会計システム取込が失敗するMac由来のNFD濁点分離を、送信ゼロのブラウザ処理で一括修復。">
+  <meta property="og:url" content="https://cellcloak.pages.dev/guides/mac-dakuten-nfd.html">
+  <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "見た目は同じなのにExcelのVLOOKUPや検索が一致しないのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "macOS由来のファイル名やテキストでは「ガ」が「カ＋結合濁点(U+3099)」の2文字（NFD）として保存されることがあります。Windows側の「ガ」(NFC)とは別文字扱いになるため、VLOOKUPやシステム取込が失敗します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Mac濁点修復は無料プランでも使えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。CellCloakのMac濁点（NFD→NFC）修復はFreeプラン（ログイン不要・300行まで）から標準搭載されており、修復された件数と該当セルをハイライトで確認できます。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-container guide-header-inner">
+      <a href="../index.html" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak">
+        <span>CellCloak</span>
+      </a>
+      <nav class="guide-nav" aria-label="Guide navigation">
+        <a href="../suite.html">Takeの3製品一覧</a>
+        <a href="../index.html" class="btn btn-primary btn-sm">無料でツールを開く →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <div class="guide-container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">CellCloak ホーム</a>
+        <span>/</span>
+        <span>Mac 濁点分離（NFD→NFC）修復ガイド</span>
+      </nav>
+
+      <section class="guide-hero">
+        <div class="kicker">GUIDE 03 · MACOS NFD TO NFC</div>
+        <h1>Macの濁点分離（ハ゛ックアッフ゜ / NFD）をCSV・Excelまるごと一括修復</h1>
+        <p class="guide-lead">Macユーザーから受け取ったCSVをWindowsで開いたとき、濁点が右にズレたり、Excelの検索・<code>VLOOKUP</code>・会計ソフト取込が原因不明で失敗する「Unicode NFD濁点分離」を、Freeプランからブラウザ完結で一括修復できます。</p>
+        <div class="cta-row">
+          <a href="../index.html" class="btn btn-primary">無料で濁点分離を修復する →</a>
+          <span class="trust-pill">Freeプラン標準搭載 · ログイン不要 · サーバー送信ゼロ</span>
+        </div>
+      </section>
+
+      <article class="article-card">
+        <h2>NFD濁点分離が実務で引き起こすトラブル</h2>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>分離状態（macOS NFD）</th>
+              <th>正規化後（NFC）</th>
+              <th>起きる実害</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono-bad">ハ゛ックアッフ゜</span>（結合文字 U+3099/U+309A）</td>
+              <td><span class="mono-good">バックアップ</span></td>
+              <td>Windows環境・PDF・基幹システムで濁点が離れて表示崩れ</td>
+            </tr>
+            <tr>
+              <td><span class="mono-bad">テ゛ータ</span> vs <code>データ</code></td>
+              <td><span class="mono-good">データ</span>（完全一致）</td>
+              <td>Excel の <code>VLOOKUP</code> / <code>XLOOKUP</code> / 重複削除が一致しない</td>
+            </tr>
+            <tr>
+              <td>CP932（Shift-JIS）へ変換時</td>
+              <td><span class="mono-good">文字欠損ゼロ</span></td>
+              <td>結合濁点が CP932 に存在せず <code>?</code> に化ける</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="article-card">
+        <h2>CellCloak なら「どこに濁点分離が潜んでいたか」を可視化</h2>
+        <p>通常のテキストエディタでは肉眼で見分けがつかない NFD 結合文字も、CellCloak にファイルをドロップするだけで自動検出し、修復件数をカウントしたうえで該当セルを <strong>Before → After 差分ハイライト</strong> で一覧表示します。</p>
+        <p>さらに、全角半角・空白トリム・空行削除や Shift-JIS（CP932）変換も同時にブラウザ内だけで完了できます。</p>
+      </article>
+
+      <section class="cta-band">
+        <div>
+          <h2>手元のCSVにNFD濁点分離が混じっていないか確認する</h2>
+          <p>登録不要・ファイル送信ゼロ。ドロップするだけで件数と該当セルが即座に分かります。</p>
+        </div>
+        <a href="../index.html" class="btn btn-primary">CellCloak を無料で開く →</a>
+      </section>
+
+      <section aria-label="Related guides">
+        <div class="related-grid">
+          <a href="./shift-jis-mojibake.html" class="related-link">
+            Shift-JIS・UTF-8文字化け修復
+            <span class="related-sub">自動判別してUTF-8 BOM/CP932変換</span>
+          </a>
+          <a href="./leading-zero-excel.html" class="related-link">
+            Excelの先頭ゼロ落ち防止
+            <span class="related-sub">00101・郵便番号・JANコードを守る</span>
+          </a>
+          <a href="./chatgpt-csv-masking.html" class="related-link">
+            ChatGPT投入前のCSV機密匿名化
+            <span class="related-sub">ダミー置換＆1クリック可逆復元</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-container guide-footer-inner">
+      <div>&copy; 2026 Take &mdash; CellCloak</div>
+      <div class="guide-footer-links">
+        <a href="../index.html">CellCloak</a>
+        <a href="../suite.html">Takeのツール一覧</a>
+        <a href="../legal/privacy.html">プライバシーポリシー</a>
+        <a href="../legal/terms.html">利用規約</a>
+        <a href="../legal/tokushoho.html">特商法表記</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

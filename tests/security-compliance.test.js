@@ -111,6 +111,10 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'robots.txt')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'sitemap.xml')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'llms.txt')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'guides', 'shift-jis-mojibake.html')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'guides', 'leading-zero-excel.html')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'guides', 'mac-dakuten-nfd.html')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'guides', 'chatgpt-csv-masking.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.js')));

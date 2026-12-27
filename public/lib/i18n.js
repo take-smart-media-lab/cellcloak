@@ -234,6 +234,11 @@
       footerSuite: 'Takeのツール一覧',
       footerX: '開発者 X (@Takeappproject)',
       footerSupport: 'サポート',
+      guidesHeading: '課題別の使い方ガイド（100%ローカル処理）',
+      guideLink1: 'Shift-JIS / UTF-8 文字化け修復 →',
+      guideLink2: 'Excel の先頭ゼロ落ち防止 →',
+      guideLink3: 'Mac 濁点分離（NFD→NFC）修復 →',
+      guideLink4: 'ChatGPT 投入前のCSV匿名化＆復元 →',
     },
     en: {
       pageTitle: 'CellCloak — 100% Browser-Only CSV/Excel Mojibake Repair, Nayose & Reversible AI Cloak',
@@ -463,6 +468,11 @@
       footerSuite: 'All Tools by Take',
       footerX: 'Maker on X (@Takeappproject)',
       footerSupport: 'Support',
+      guidesHeading: 'Task-Specific Local Guides (JP)',
+      guideLink1: 'Fix Shift-JIS / UTF-8 Mojibake →',
+      guideLink2: 'Prevent Excel Leading-Zero Drop →',
+      guideLink3: 'Repair macOS NFD Dakuten →',
+      guideLink4: 'Cloak & Restore CSVs for ChatGPT →',
     },
   };
 

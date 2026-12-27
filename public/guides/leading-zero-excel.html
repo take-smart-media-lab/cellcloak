@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExcelでCSVを開くと先頭ゼロ（00101・郵便番号・JAN）が消える問題を確実に防ぐ — CellCloak</title>
+  <meta name="description" content="社員番号00101・電話番号09012345678・16桁以上のJANコードや取引先IDがExcelで勝手に数値変換・指数表記（1.23E+15）される事故を、文字列ロック済みネイティブ.xlsx出力で防ぐ方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.pages.dev/guides/leading-zero-excel.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="ExcelでCSVを開くと先頭ゼロが消える問題を確実に防ぐ — CellCloak">
+  <meta property="og:description" content="00101や16桁IDを文字列書式（@）でロックしたネイティブ.xlsxをブラウザ内だけで生成。">
+  <meta property="og:url" content="https://cellcloak.pages.dev/guides/leading-zero-excel.html">
+  <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "なぜCSVをExcelでダブルクリックすると先頭の0が消えるのですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CSVには列の型情報（文字列か数値か）が存在しないため、Excelが自動的に数値と解釈して先頭の0を削除したり、16桁以上の数値を指数表記（丸め誤差）にしてしまうためです。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "CellCloak の .xlsx 出力はどのように先頭ゼロを守りますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "0から始まるコード列・電話番号・郵便番号・16桁以上のIDを自動判定し、OOXMLの明示的な文字列セル（inlineStr + 書式@ / numFmtId=49）としてネイティブ.xlsxに書き出すため、ダブルクリックで開いても桁落ちしません。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-container guide-header-inner">
+      <a href="../index.html" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak">
+        <span>CellCloak</span>
+      </a>
+      <nav class="guide-nav" aria-label="Guide navigation">
+        <a href="../suite.html">Takeの3製品一覧</a>
+        <a href="../index.html" class="btn btn-primary btn-sm">無料でツールを開く →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <div class="guide-container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">CellCloak ホーム</a>
+        <span>/</span>
+        <span>Excel 先頭ゼロ落ち・指数表記の防止ガイド</span>
+      </nav>
+
+      <section class="guide-hero">
+        <div class="kicker">GUIDE 02 · ZERO-SAFE EXCEL</div>
+        <h1>ExcelでCSVの先頭ゼロ（00101・電話番号・JAN）が消える事故を確実に防ぐ</h1>
+        <p class="guide-lead">社員番号「00101」が「101」になり、16桁の注文IDが「1.23E+15」に丸められて末尾が破壊される——日本の経理・EC実務で毎日起きるCSV破壊を、ブラウザ完結のネイティブ <code>.xlsx</code> 変換で根本から防ぎます。</p>
+        <div class="cta-row">
+          <a href="../index.html" class="btn btn-primary">CellCloak でサンプルを試す →</a>
+          <span class="trust-pill">100%ローカル処理 · 送信ゼロ · 数式インジェクション防御付き</span>
+        </div>
+      </section>
+
+      <article class="article-card">
+        <h2>ExcelにCSVを直接開かせると起きる3大データ破損</h2>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>元のデータ（CSV）</th>
+              <th>Excelで直接開いた結果</th>
+              <th>CellCloak の .xlsx 出力</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>社員・取引先コード <code>00101</code></td>
+              <td><span class="mono-bad">101</span>（先頭ゼロ消失）</td>
+              <td><span class="mono-good">00101</span>（文字列書式 @ ロック）</td>
+            </tr>
+            <tr>
+              <td>ハイフンなし電話 <code>09012345678</code></td>
+              <td><span class="mono-bad">9012345678</span>（0落ち）</td>
+              <td><span class="mono-good">09012345678</span>（そのまま保持）</td>
+            </tr>
+            <tr>
+              <td>16桁以上のID <code>1234567890123456</code></td>
+              <td><span class="mono-bad">1.23457E+15</span>（末尾桁が0に破壊）</td>
+              <td><span class="mono-good">1234567890123456</span>（完全一致）</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="article-card">
+        <h2>金額列は「数値のまま」、コード列だけ「文字列ロック」</h2>
+        <p>全列を文字列にすると <code>SUM()</code> などの集計ができなくなりますが、CellCloak のネイティブ <code>.xlsx</code> 出力（Pro機能）はセルごとに安全な型を自動判定します。</p>
+        <ul>
+          <li><code>0</code> で始まるコード・郵便番号・電話番号・16桁以上の整数 → <strong>明示的な文字列書式（<code>@</code> / <code>numFmtId="49"</code>）で保護</strong></li>
+          <li>純粋な売上・数量（例：<code>125000</code>、<code>-500.5</code>） → <strong>そのまま数値セルとして出力し Excel 集計に対応</strong></li>
+          <li><code>=CMD|...</code> 等の危険な先頭記号 → <strong>CSV/Excel 数式インジェクション防御を自動適用</strong></li>
+        </ul>
+      </article>
+
+      <section class="cta-band">
+        <div>
+          <h2>先頭ゼロ列を自動診断してみる</h2>
+          <p>Freeプランでも、投入したCSVに先頭ゼロ列が何列含まれているか即座にチェックできます。</p>
+        </div>
+        <a href="../index.html" class="btn btn-primary">CellCloak を無料で開く →</a>
+      </section>
+
+      <section aria-label="Related guides">
+        <div class="related-grid">
+          <a href="./shift-jis-mojibake.html" class="related-link">
+            Shift-JIS・UTF-8文字化け修復
+            <span class="related-sub">自動判別してUTF-8 BOM/CP932変換</span>
+          </a>
+          <a href="./mac-dakuten-nfd.html" class="related-link">
+            Mac濁点分離（NFD→NFC）修復
+            <span class="related-sub">ハ゛ックアッフ゜を一括で正規化</span>
+          </a>
+          <a href="./chatgpt-csv-masking.html" class="related-link">
+            ChatGPT投入前のCSV機密匿名化
+            <span class="related-sub">ダミー置換＆1クリック可逆復元</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-container guide-footer-inner">
+      <div>&copy; 2026 Take &mdash; CellCloak</div>
+      <div class="guide-footer-links">
+        <a href="../index.html">CellCloak</a>
+        <a href="../suite.html">Takeのツール一覧</a>
+        <a href="../legal/privacy.html">プライバシーポリシー</a>
+        <a href="../legal/terms.html">利用規約</a>
+        <a href="../legal/tokushoho.html">特商法表記</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

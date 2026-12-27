@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV 文字化け（Shift-JIS / UTF-8 / EUC-JP）をサーバー送信ゼロで修復する方法 — CellCloak</title>
+  <meta name="description" content="Excelで開くと文字化けするShift-JIS・UTF-8（BOMなし）・EUC-JPのCSVファイルを、サーバーへ一切アップロードせずブラウザ内だけで自動判別・修復する方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.pages.dev/guides/shift-jis-mojibake.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="CSV 文字化け（Shift-JIS / UTF-8 / EUC-JP）をサーバー送信ゼロで修復する方法">
+  <meta property="og:description" content="顧客名簿や請求書CSVを外部サーバーへ送らず、ブラウザ内だけでShift-JIS/UTF-8 BOM/CP932へ安全変換。">
+  <meta property="og:url" content="https://cellcloak.pages.dev/guides/shift-jis-mojibake.html">
+  <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "ExcelでCSVを開くと文字化けするのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Windows版ExcelはBOM（Byte Order Mark）のないUTF-8 CSVをShift-JIS（CP932）として誤読するため日本語が文字化けします。UTF-8 BOM付きCSVまたはネイティブ.xlsxに変換すると文字化けせずに開けます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "社内の顧客データCSVをオンライン変換ツールにアップロードしても大丈夫ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "サーバー処理型の変換サイトはファイルが外部送信されるリスクがあります。CellCloakはCSP（connect-src 'self'）で外部通信を遮断し、100%ブラウザ内メモリだけで文字コード判定・変換を行うため、データが外部へ送信されることはありません。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-container guide-header-inner">
+      <a href="../index.html" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak">
+        <span>CellCloak</span>
+      </a>
+      <nav class="guide-nav" aria-label="Guide navigation">
+        <a href="../suite.html">Takeの3製品一覧</a>
+        <a href="../index.html" class="btn btn-primary btn-sm">無料でツールを開く →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <div class="guide-container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">CellCloak ホーム</a>
+        <span>/</span>
+        <span>Shift-JIS・UTF-8 文字化け修復ガイド</span>
+      </nav>
+
+      <section class="guide-hero">
+        <div class="kicker">GUIDE 01 · MOJIBAKE REPAIR</div>
+        <h1>CSVの文字化け（Shift-JIS / UTF-8 / EUC-JP）をサーバー送信ゼロで修復する</h1>
+        <p class="guide-lead">会計ソフト・EC管理画面・基幹システムから書き出したCSVをExcelで開いた瞬間に文字化けする原因と、社外秘データを1バイトも外部送信せずにブラウザだけで直す手順をまとめました。</p>
+        <div class="cta-row">
+          <a href="../index.html" class="btn btn-primary">CellCloak を無料で開く（ログイン不要）→</a>
+          <span class="trust-pill">100%ブラウザ内処理 · 外部送信ゼロ · Free 300行まで無料</span>
+        </div>
+      </section>
+
+      <article class="article-card">
+        <h2>なぜ日本の実務CSVはExcelで文字化けするのか？</h2>
+        <p>日本の業務現場では、SaaS・Web管理画面が書き出す <strong>UTF-8（BOMなし）</strong>、Windows基幹システム・銀行全銀系の <strong>Shift-JIS（CP932）</strong>、古いサーバー系の <strong>EUC-JP</strong> が混在しています。</p>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>よくある症状</th>
+              <th>原因</th>
+              <th>CellCloak での解決</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono-bad">蜿門ｼ募?蜷・</span> のように化ける</td>
+              <td>UTF-8（BOMなし）をWindows ExcelがShift-JISで誤読</td>
+              <td><span class="mono-good">UTF-8 BOM付きCSV</span> または <span class="mono-good">.xlsx</span> に変換</td>
+            </tr>
+            <tr>
+              <td><span class="mono-bad">?????</span> や記号崩れ</td>
+              <td>Shift-JIS / EUC-JP ファイルを UTF-8 として読込</td>
+              <td>バイト構造解析で自動判別し <span class="mono-good">UTF-8 / CP932</span> へ正規化</td>
+            </tr>
+            <tr>
+              <td><span class="mono-bad">① 髙 ㈱ 〜</span> が化ける</td>
+              <td>標準Shift-JISとWindows拡張文字（CP932）の差異</td>
+              <td>Windows-31J（CP932）互換テーブルで安全エンコード</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="article-card">
+        <h2>ブラウザ完結で安全に修復する3ステップ</h2>
+        <ol>
+          <li><strong>CellCloak にCSVをドラッグ＆ドロップ</strong>：UTF-8（BOM有無）・UTF-16・Shift-JIS（CP932）・EUC-JPをブラウザ内メモリだけで自動判別します。</li>
+          <li><strong>ライブプレビューで文字化け解消を確認</strong>：万一判定を変えたい場合も、詳細設定から文字コードを手動切替できます。</li>
+          <li><strong>用途に合わせてローカル保存</strong>：Excelでそのまま開くなら「UTF-8 BOM CSV（無料）」または「先頭ゼロ保持 .xlsx（Pro）」、基幹システムへ再取込するなら「CP932 (Shift-JIS) CSV（Pro）」で出力します。</li>
+        </ol>
+        <p>ファイル処理中はネットワーク通信が一切発生しないため（CSP <code>connect-src 'self'</code> で技術的に遮断）、顧客名簿や請求書CSVでも安心して利用できます。</p>
+      </article>
+
+      <section class="cta-band">
+        <div>
+          <h2>壊れたCSVを3秒で修復してみる</h2>
+          <p>登録不要・インストール不要。サンプルCSVですぐに Before → After を確認できます。</p>
+        </div>
+        <a href="../index.html" class="btn btn-primary">CellCloak を無料で起動 →</a>
+      </section>
+
+      <section aria-label="Related guides">
+        <div class="related-grid">
+          <a href="./leading-zero-excel.html" class="related-link">
+            Excelの先頭ゼロ落ち防止
+            <span class="related-sub">00101・郵便番号・JANコードを守る</span>
+          </a>
+          <a href="./mac-dakuten-nfd.html" class="related-link">
+            Mac濁点分離（NFD→NFC）修復
+            <span class="related-sub">ハ゛ックアッフ゜を一括で正規化</span>
+          </a>
+          <a href="./chatgpt-csv-masking.html" class="related-link">
+            ChatGPT投入前のCSV機密匿名化
+            <span class="related-sub">ダミー置換＆1クリック可逆復元</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-container guide-footer-inner">
+      <div>&copy; 2026 Take &mdash; CellCloak</div>
+      <div class="guide-footer-links">
+        <a href="../index.html">CellCloak</a>
+        <a href="../suite.html">Takeのツール一覧</a>
+        <a href="../legal/privacy.html">プライバシーポリシー</a>
+        <a href="../legal/terms.html">利用規約</a>
+        <a href="../legal/tokushoho.html">特商法表記</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT・ClaudeにCSV/Excelを渡す前の個人情報ダミー置換＆1クリック可逆復元 — CellCloak</title>
+  <meta name="description" content="顧客名簿・請求書CSVの社名・氏名・金額・インボイスT番号・メールをブラウザ内だけで一貫ダミー化（会社_001等）して生成AIへ渡し、AIの回答を手元の対応表で1クリック実データ復元する方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.pages.dev/guides/chatgpt-csv-masking.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="ChatGPT・Claude投入前のCSV/Excel機密ダミー置換＆可逆復元 — CellCloak">
+  <meta property="og:description" content="ファイルも対応表も外部送信ゼロ。同じ社名は同じダミーIDへ一貫置換するため、生成AIの集計・分析精度を落とさず安全に活用できます。">
+  <meta property="og:url" content="https://cellcloak.pages.dev/guides/chatgpt-csv-masking.html">
+  <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "ただの黒塗り（[非公開]）と一貫ダミー置換の違いは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "すべてを[非公開]にするとAIは複数行が同じ取引先かどうか判別できず集計が壊れます。一貫ダミー置換では同じ社名を常に「会社_001」へ置換するため、AIに正確な分析・要約をさせた後で、手元の対応表から1クリックで実社名へ復元できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "復元用の対応表JSONはサーバーに保存されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。対応表はブラウザ内メモリのみに生成され、必要に応じてご自身のPCへローカルJSONとして保存する仕組みです。CellCloakのサーバーへデータが送信されることは一切ありません。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-container guide-header-inner">
+      <a href="../index.html" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak">
+        <span>CellCloak</span>
+      </a>
+      <nav class="guide-nav" aria-label="Guide navigation">
+        <a href="../suite.html">Takeの3製品一覧</a>
+        <a href="../index.html" class="btn btn-primary btn-sm">無料でツールを開く →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <div class="guide-container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">CellCloak ホーム</a>
+        <span>/</span>
+        <span>ChatGPT・Claude 投入前のCSV機密匿名化＆復元ガイド</span>
+      </nav>
+
+      <section class="guide-hero">
+        <div class="kicker">GUIDE 04 · REVERSIBLE AI CLOAK</div>
+        <h1>ChatGPT・ClaudeにCSV/Excelを渡す前の機密ダミー置換＆1クリック可逆復元</h1>
+        <p class="guide-lead">顧客名簿・請求明細・人事CSVを生成AIで分析したいけれど、社名や個人情報をそのまま貼り付けるわけにはいかない——。CellCloak なら、ブラウザ内だけで一貫ダミー化し、AIが返した分析結果を手元で1クリック実データ復元できます。</p>
+        <div class="cta-row">
+          <a href="../index.html" class="btn btn-primary">サンプルCSVでダミー置換→復元を体験 →</a>
+          <span class="trust-pill">CSP connect-src 'self' · 外部送信ゼロ · 対応表も完全ローカル</span>
+        </div>
+      </section>
+
+      <article class="article-card">
+        <h2>AI分析の精度を落とさずに機密を守る「一貫ダミー置換」</h2>
+        <p>すべての社名を同じ <code>[非公開]</code> に潰してしまうと、ChatGPT や Claude は「どの行が同じ取引先か」を区別できず集計が崩れます。CellCloak の一貫ダミー置換なら、出現したエンティティごとに一意なトークンを割り当てます。</p>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>元の実務データ</th>
+              <th>AIへ渡す安全なダミー値</th>
+              <th>AI回答の復元後</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>株式会社山田商事</code></td>
+              <td><span class="mono-good">会社_001</span>（全行で統一）</td>
+              <td><code>株式会社山田商事</code></td>
+            </tr>
+            <tr>
+              <td><code>佐々木 太郎様</code></td>
+              <td><span class="mono-good">人物_001様</span>（敬称分離）</td>
+              <td>AIが「人物_001さん」としても <code>佐々木 太郎さん</code> に復元</td>
+            </tr>
+            <tr>
+              <td><code>¥1,250,000</code> / <code>T1234567890123</code></td>
+              <td><span class="mono-good">[金額_001]</span> / <span class="mono-good">T0000000000001</span></td>
+              <td>元の金額・インボイス登録番号へ1クリック復元</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="article-card">
+        <h2>安全な生成AIワークフロー（3ステップ）</h2>
+        <ol>
+          <li><strong>ローカルでクローク</strong>：CSV / Excel（.xlsx）を CellCloak に投入し、社名・氏名・金額・インボイスT番号・メール・電話・住所・APIキーを一括置換。</li>
+          <li><strong>AI用Markdownコピーで安全に質問</strong>：ダミー化済みテーブルをワンクリックでMarkdownコピーし、ChatGPT / Claude / Gemini へ貼り付けて分析・要約を実行。</li>
+          <li><strong>1クリック可逆復元</strong>：AIの回答テキスト（またはAIが生成したCSV/Excel）を CellCloak の「可逆復元」タブへ貼るだけで、ローカル対応表から元の社名・金額へ瞬時に戻ります。</li>
+        </ol>
+      </article>
+
+      <section class="cta-band">
+        <div>
+          <h2>まずはサンプル請求書CSVで「置換 → AI復元」を体験</h2>
+          <p>Freeプランでも内蔵サンプルCSVで一貫ダミー置換と1クリック復元を今すぐ試せます。</p>
+        </div>
+        <a href="../index.html" class="btn btn-primary">CellCloak で体験する →</a>
+      </section>
+
+      <section aria-label="Related guides">
+        <div class="related-grid">
+          <a href="./shift-jis-mojibake.html" class="related-link">
+            Shift-JIS・UTF-8文字化け修復
+            <span class="related-sub">自動判別してUTF-8 BOM/CP932変換</span>
+          </a>
+          <a href="./leading-zero-excel.html" class="related-link">
+            Excelの先頭ゼロ落ち防止
+            <span class="related-sub">00101・郵便番号・JANコードを守る</span>
+          </a>
+          <a href="./mac-dakuten-nfd.html" class="related-link">
+            Mac濁点分離（NFD→NFC）修復
+            <span class="related-sub">ハ゛ックアッフ゜を一括で正規化</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-container guide-footer-inner">
+      <div>&copy; 2026 Take &mdash; CellCloak</div>
+      <div class="guide-footer-links">
+        <a href="../index.html">CellCloak</a>
+        <a href="../suite.html">Takeのツール一覧</a>
+        <a href="../legal/privacy.html">プライバシーポリシー</a>
+        <a href="../legal/terms.html">利用規約</a>
+        <a href="../legal/tokushoho.html">特商法表記</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
