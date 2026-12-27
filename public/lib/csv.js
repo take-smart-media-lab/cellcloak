@@ -140,12 +140,12 @@
 
   function needsFormulaGuard(val) {
     if (!val || typeof val !== 'string') return false;
-    const first = val[0];
-    if (first === '\t' || first === '\r' || first === '\n') return true;
-    const trimmedStart = val.replace(/^[ \t\r\n]+/, '');
+    const firstCode = val.charCodeAt(0);
+    if (firstCode <= 0x1f) return true;
+    const trimmedStart = val.replace(/^[\x00-\x20\u00a0\u3000]+/, '');
     const lead = trimmedStart[0];
     if (!lead) return false;
-    if (lead === '=' || lead === '+' || lead === '@') {
+    if (lead === '=' || lead === '+' || lead === '@' || lead === '|') {
       return true;
     }
     if (lead === '-') {

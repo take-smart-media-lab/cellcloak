@@ -44,9 +44,14 @@ git push -u origin main
    - Cloudflare Pages automatically detects and deploys `functions/api/license/[action].js`!
 4. Set **Environment Variables** (Production & Preview):
    - `POLAR_ORGANIZATION_ID` = `fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a`
-   - `POLAR_ALLOWED_BENEFIT_IDS` = `<YOUR_CELLCLOAK_BENEFIT_UUID>` *(comma-separated if multiple)*
+   - `POLAR_ALLOWED_BENEFIT_IDS` = `<YOUR_CELLCLOAK_BENEFIT_UUID>` *(required — proxy fails closed with HTTP `503 NOT_CONFIGURED` if omitted or placeholder)*
    - `ALLOWED_ORIGINS` *(optional, only if you map multiple custom domains)* = `https://cellcloak.app`
 5. Click **Save and Deploy**.
+6. *(Recommended on custom domain)* Configure **Cloudflare WAF Rate Limiting Rule** for `/api/license/*`:
+   - **Dashboard -> Security -> WAF -> Rate limiting rules -> Create rule**
+   - Expression: `(http.request.uri.path starts_with "/api/license/")`
+   - Threshold: `10 requests per 1 minute` per IP (or `20 requests per 10 seconds` on Free plan's 10s window)
+   - Action: `Block` (duration 60s) to stop brute-force license key enumeration.
 
 ## 4. Pre-Launch Verification Checklist
 

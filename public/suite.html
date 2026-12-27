@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Take — 100% ローカル実務＆AIツール群（CellCloak / MaskClean / GuideClean）</title>
-  <meta name="description" content="社内データを一切外部送信しない100%ブラウザ完結の実務・AIツール群。CellCloak（CSV/Excel修復・名寄せ・AI可逆置換）、MaskClean、GuideClean。">
+  <title>Take — 100% ローカル実務＆AIツール群（CellCloak / RedacTab / GuideClean）</title>
+  <meta name="description" content="社内データを一切外部送信しない100%ブラウザ完結の実務・AIツール群。CellCloak（CSV/Excel修復・名寄せ・AI可逆置換）、RedacTab、GuideClean。">
   <link rel="canonical" href="https://cellcloak.pages.dev/suite.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Take Software Studio">
-  <meta property="og:title" content="Take — 100% ローカル実務＆AIツール群（CellCloak / MaskClean / GuideClean）">
+  <meta property="og:title" content="Take — 100% ローカル実務＆AIツール群（CellCloak / RedacTab / GuideClean）">
   <meta property="og:description" content="ファイル送信ゼロ・外部解析Cookieゼロ。日本の実務CSV/Excel修復や生成AI前の機密保護をブラウザ内だけで完結させるツール群。">
   <meta property="og:url" content="https://cellcloak.pages.dev/suite.html">
   <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
@@ -126,6 +126,22 @@
           <span class="section-index">3 TOOLS · ZERO CLOUD</span>
         </div>
 
+        <!-- 3-SECOND WORKFLOW SELECTOR -->
+        <div class="selector-strip" aria-label="Use-case selector">
+          <a href="./index.html" class="selector-item">
+            <span class="selector-q" data-i18n="sel1Q">CSV / Excel の文字化け修復・名寄せ・AI匿名化なら</span>
+            <strong class="selector-a">CellCloak &rarr;</strong>
+          </a>
+          <a href="https://take-smart-media-lab.github.io/redactab/" target="_blank" rel="noopener noreferrer" class="selector-item">
+            <span class="selector-q" data-i18n="sel2Q">Zoom画面共有・デモ録画・1枚スクショの即ぼかしなら</span>
+            <strong class="selector-a">RedacTab &nearr;</strong>
+          </a>
+          <a href="https://take-smart-media-lab.github.io/guideclean/" target="_blank" rel="noopener noreferrer" class="selector-item">
+            <span class="selector-q" data-i18n="sel3Q">クリック操作から手順書＆Excel証跡を自動作成するなら</span>
+            <strong class="selector-a">GuideClean &nearr;</strong>
+          </a>
+        </div>
+
         <div class="products-grid">
           <!-- 01 FLAGSHIP FULL-WIDTH SHOWCASE: CellCloak -->
           <article class="product-card featured">
@@ -231,9 +247,9 @@
             </div>
           </article>
 
-          <!-- 02 COMPANION EXTENSION: MaskClean -->
+          <!-- 02 COMPANION EXTENSION: RedacTab -->
           <article class="product-card">
-            <div class="preview-stage preview-stage-mask" role="img" aria-label="MaskClean preview: automatic on-device PII masking overlay in browser">
+            <div class="preview-stage preview-stage-mask" role="img" aria-label="RedacTab preview: automatic on-device PII masking overlay in browser">
               <div class="mock-window" aria-hidden="true">
                 <div class="mock-chrome">
                   <div class="mock-dots">
@@ -242,7 +258,7 @@
                     <span class="mock-dot"></span>
                   </div>
                   <div class="mock-url">crm.internal / invoice / #0418</div>
-                  <span class="mock-ext-pill">MaskClean ON</span>
+                  <span class="mock-ext-pill">RedacTab ON</span>
                 </div>
 
                 <div class="mock-mc-body">
@@ -305,7 +321,7 @@
                     <rect x="8" y="23" width="12" height="4" rx="2" fill="#3B49DF"/>
                     <circle cx="26" cy="25" r="2.5" fill="#F2B950"/>
                   </svg>
-                  <h3>MaskClean</h3>
+                  <h3>RedacTab</h3>
                 </div>
                 <p class="product-tagline" data-i18n="mcTagline">ブラウザ画面上の個人情報・機密データをローカルで即座に自動マスキング</p>
                 <ul class="product-bullets">
@@ -315,11 +331,17 @@
                 </ul>
               </div>
 
-              <p class="product-benefit-note" data-i18n="mcBenefit">画面共有・録画前の機密マスクをワンクリック自動化</p>
-              <a href="https://chromewebstore.google.com/detail/cnlnbhmpcfghhdedkeccnibonbicehne" target="_blank" rel="noopener noreferrer" class="btn btn-full">
-                <span data-i18n="mcCta">MaskClean を Chrome ウェブストアで見る</span>
-                <span class="btn-arrow" aria-hidden="true">&nearr;</span>
-              </a>
+              <p class="product-benefit-note" data-i18n="mcBenefit">ライブ画面共有・録画・1枚スクショ前の機密マスクをワンクリック自動化</p>
+              <div class="card-cta-stack">
+                <a href="https://chromewebstore.google.com/detail/cnlnbhmpcfghhdedkeccnibonbicehne" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
+                  <span data-i18n="mcCta">RedacTab を Chrome ウェブストアで見る</span>
+                  <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+                </a>
+                <a href="https://take-smart-media-lab.github.io/redactab/" target="_blank" rel="noopener noreferrer" class="btn btn-full">
+                  <span data-i18n="mcLpCta">ライブデモ・料金ページを見る</span>
+                  <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+                </a>
+              </div>
             </div>
           </article>
 
@@ -413,10 +435,16 @@
               </div>
 
               <p class="product-benefit-note" data-i18n="gcBenefit">クリック操作からぼかし済み .xlsx 手順書を自動生成</p>
-              <a href="https://chromewebstore.google.com/detail/mgdcdobidefoabakinpnknbeddonmelp" target="_blank" rel="noopener noreferrer" class="btn btn-full">
-                <span data-i18n="gcCta">GuideClean を Chrome ウェブストアで見る</span>
-                <span class="btn-arrow" aria-hidden="true">&nearr;</span>
-              </a>
+              <div class="card-cta-stack">
+                <a href="https://chromewebstore.google.com/detail/mgdcdobidefoabakinpnknbeddonmelp" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
+                  <span data-i18n="gcCta">GuideClean を Chrome ウェブストアで見る</span>
+                  <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+                </a>
+                <a href="https://take-smart-media-lab.github.io/guideclean/" target="_blank" rel="noopener noreferrer" class="btn btn-full">
+                  <span data-i18n="gcLpCta">機能詳細・料金ページを見る</span>
+                  <span class="btn-arrow" aria-hidden="true">&nearr;</span>
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -483,6 +511,8 @@
       <div>&copy; 2026 Take &mdash; Local-First Software Studio</div>
       <div class="suite-footer-links">
         <a href="./index.html">CellCloak</a>
+        <a href="https://take-smart-media-lab.github.io/redactab/" target="_blank" rel="noopener noreferrer">RedacTab</a>
+        <a href="https://take-smart-media-lab.github.io/guideclean/" target="_blank" rel="noopener noreferrer">GuideClean</a>
         <a href="./legal/privacy.html" data-i18n="footerPrivacy">プライバシーポリシー</a>
         <a href="./legal/terms.html" data-i18n="footerTerms">利用規約</a>
         <a href="./legal/tokushoho.html" data-i18n="footerTokushoho">特定商取引法に基づく表記</a>

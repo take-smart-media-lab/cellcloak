@@ -189,12 +189,12 @@
 
   function needsFormulaGuard(str) {
     if (!str || typeof str !== 'string') return false;
-    const trimmedStart = str.replace(/^[ \t\r\n]+/, '');
-    const first = str[0];
-    if (first === '\t' || first === '\r' || first === '\n') return true;
+    const firstCode = str.charCodeAt(0);
+    if (firstCode <= 0x1f) return true;
+    const trimmedStart = str.replace(/^[\x00-\x20\u00a0\u3000]+/, '');
     const lead = trimmedStart[0];
     if (!lead) return false;
-    if (lead === '=' || lead === '+' || lead === '@') return true;
+    if (lead === '=' || lead === '+' || lead === '@' || lead === '|') return true;
     if (lead === '-') {
       if (/^-\d{1,3}(?:,\d{3})*(?:\.\d+)?$/.test(trimmedStart) || /^-\d+(?:\.\d+)?$/.test(trimmedStart)) {
         return false;
@@ -210,6 +210,7 @@
     const allText = opts.allText === true;
     const formulaGuard = opts.formulaGuard !== false;
     const freezeHeader = opts.freezeHeader !== false && hasHeader && grid.length > 1;
+    const tabSelected = opts.tabSelected !== false;
     const rows = Array.isArray(grid) ? grid : [];
 
     let maxCols = 0;
@@ -242,8 +243,10 @@
       for (let c = 0; c < row.length; c++) {
         const ref = `${colIndexToLetters(c)}${rowNum}`;
         const raw = row[c] == null ? '' : String(row[c]);
+        // Apply Formula Guard BEFORE 32,767-char truncation so Excel's cell length ceiling is never exceeded
+        const preGuarded = formulaGuard && needsFormulaGuard(raw) ? "'" + raw : raw;
+        const guardedText = preGuarded.slice(0, 32767);
         const safeText = raw.slice(0, 32767);
-        const guardedText = formulaGuard && needsFormulaGuard(safeText) ? "'" + safeText : safeText;
 
         if (isHeader) {
           cellParts[c] = `<c r="${ref}" t="inlineStr" s="1"><is><t xml:space="preserve">${escapeXml(guardedText)}</t></is></c>`;
@@ -268,10 +271,11 @@
         ? `<autoFilter ref="A1:${colIndexToLetters(maxCols - 1)}${rows.length}"/>`
         : '';
 
+    const tabSelAttr = tabSelected ? ' tabSelected="1"' : '';
     return (
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
       `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-        `<sheetViews><sheetView tabSelected="1" workbookViewId="0">${paneXml}</sheetView></sheetViews>` +
+        `<sheetViews><sheetView${tabSelAttr} workbookViewId="0">${paneXml}</sheetView></sheetViews>` +
         `<sheetFormatPr defaultRowHeight="20"/>` +
         `<cols>${colXml}</cols>` +
         `<sheetData>${rowXmlParts.join('')}</sheetData>` +
@@ -314,7 +318,7 @@
       );
       zipEntries.push({
         name: `xl/worksheets/sheet${id}.xml`,
-        data: encoder.encode(buildWorksheetXml(sheet.grid, opts)),
+        data: encoder.encode(buildWorksheetXml(sheet.grid, Object.assign({}, opts, { tabSelected: i === 0 }))),
       });
     });
 

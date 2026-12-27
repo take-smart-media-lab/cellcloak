@@ -44,19 +44,21 @@
         return `4000-0000-0000-${pad4(seq)}`;
       case 'secrets':
         return `[SECRET_${pad3(seq)}]`;
-      case 'postal':
-        if (/^〒\s?\d{3}-\d{4}$/.test(originalText.trim())) {
+      case 'postal': {
+        const nfkcPostal = originalText.normalize('NFKC').replace(/[－―‐−–—]/g, '-').trim();
+        if (/^〒\s?\d{3}-?\d{4}$/.test(nfkcPostal)) {
           return `〒000-${pad4(seq)}`;
         }
+        if (/^\d{3}-\d{4}$/.test(nfkcPostal)) {
+          return `000-${pad4(seq)}`;
+        }
         return isJa ? `[住所_${pad3(seq)}]` : `[ADDRESS_${pad3(seq)}]`;
+      }
       case 'money':
         return isJa ? `[金額_${pad3(seq)}]` : `[AMOUNT_${pad3(seq)}]`;
       case 'jpPerson':
         return isJa ? `人物_${pad3(seq)}` : `Person_${pad3(seq)}`;
       case 'jpOrgName':
-        if (originalText.trim().endsWith('様')) {
-          return isJa ? `人物_${pad3(seq)}様` : `Person_${pad3(seq)}`;
-        }
         return isJa ? `会社_${pad3(seq)}` : `Company_${pad3(seq)}`;
       case 'custom':
       default:
@@ -102,13 +104,53 @@
 
     // Map key: `${category}\u001f${normalizedOriginal}` -> { token, original, category, count }
     const forwardMap = new Map();
+    const usedTokens = new Set();
     const categorySeq = Object.create(null);
     const categoryCounts = Object.create(null);
+    const existingTextCorpus = [];
     let totalHits = 0;
 
-    function getOrCreateToken(original, category) {
-      const trimmed = original;
-      const canonical = `${category}\u001f${trimmed.normalize('NFKC').trim()}`;
+    function registerExistingStrings(grid) {
+      if (!Array.isArray(grid)) return;
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        if (!Array.isArray(row)) continue;
+        for (let c = 0; c < row.length; c++) {
+          const val = row[c];
+          if (typeof val === 'string' && val.length >= 4) {
+            existingTextCorpus.push(val);
+          }
+        }
+      }
+    }
+
+    function collidesWithOriginal(candidateToken, cellText) {
+      if (usedTokens.has(candidateToken)) return true;
+      if (cellText && cellText.includes(candidateToken)) return true;
+      for (let i = 0; i < existingTextCorpus.length; i++) {
+        if (existingTextCorpus[i].includes(candidateToken)) return true;
+      }
+      return false;
+    }
+
+    function getOrCreateToken(original, category, cellText) {
+      let baseOriginal = original;
+      let suffix = '';
+      let effectiveCategory = category;
+
+      // Separate honorific '様' outside the dummy token so AI variations like "人物_001さん" still restore cleanly
+      if (category === 'jpOrgName' && original.trim().endsWith('様')) {
+        const idx = original.lastIndexOf('様');
+        baseOriginal = original.slice(0, idx);
+        suffix = original.slice(idx);
+        effectiveCategory = 'jpPerson';
+      } else if (category === 'jpPerson' && original.trim().endsWith('様')) {
+        const idx = original.lastIndexOf('様');
+        baseOriginal = original.slice(0, idx);
+        suffix = original.slice(idx);
+      }
+
+      const canonical = `${effectiveCategory}\u001f${baseOriginal.normalize('NFKC').trim()}`;
       categoryCounts[category] = (categoryCounts[category] || 0) + 1;
       totalHits++;
 
@@ -119,23 +161,24 @@
       let existing = forwardMap.get(canonical);
       if (existing) {
         existing.count++;
-        return existing.token;
+        return existing.token + suffix;
       }
 
-      // Separate sequence counter for Person vs Company inside jpOrgName
-      const seqKey =
-        category === 'jpOrgName' && trimmed.trim().endsWith('様') ? 'jpPerson' : category;
-      categorySeq[seqKey] = (categorySeq[seqKey] || 0) + 1;
-      const token = generateDummyToken(category, categorySeq[seqKey], trimmed, locale);
+      let token;
+      do {
+        categorySeq[effectiveCategory] = (categorySeq[effectiveCategory] || 0) + 1;
+        token = generateDummyToken(effectiveCategory, categorySeq[effectiveCategory], baseOriginal, locale);
+      } while (collidesWithOriginal(token, cellText));
 
+      usedTokens.add(token);
       existing = {
         token,
-        original: trimmed,
-        category: seqKey,
+        original: baseOriginal,
+        category: effectiveCategory,
         count: 1,
       };
       forwardMap.set(canonical, existing);
-      return token;
+      return token + suffix;
     }
 
     function transformCell(text, cellOptions) {
@@ -145,16 +188,17 @@
       const cOpts = cellOptions || {};
       const categories = cOpts.categories || opts.categories || {};
       const customTerms = cOpts.customTerms || opts.customTerms || [];
+      const customTermsRegex = cOpts.customTermsRegex || null;
       const headerHint = cOpts.headerHint || null;
 
       // 1. Run pattern-based detector first
-      const matches = detector.findMatches(str, { categories, customTerms });
+      const matches = detector.findMatches(str, { categories, customTerms, customTermsRegex });
       if (matches.length > 0) {
         let out = '';
         let cursor = 0;
         const hits = [];
         for (const m of matches) {
-          const replacement = getOrCreateToken(m.text, m.category);
+          const replacement = getOrCreateToken(m.text, m.category, str);
           out += str.slice(cursor, m.start) + replacement;
           cursor = m.end;
           hits.push({ category: m.category, original: m.text, replacement });
@@ -169,18 +213,21 @@
           headerHint === 'jpPerson' ? Boolean(categories.jpOrgName) : Boolean(categories[headerHint]);
 
         if (hintCategoryEnabled) {
-          // For money columns with plain digits like "1250000" or "1,250,000"
-          if (headerHint === 'money' && !/^-?\d{1,3}(?:,\d{3})*(?:\.\d+)?$|^-?\d+(?:\.\d+)?$/.test(str.trim())) {
+          const trimmedOrig = str.trim();
+          const nfkcTrimmed = trimmedOrig.normalize('NFKC').replace(/[－―‐−–—]/g, '-').trim();
+
+          // For money columns with plain half-width OR full-width digits like "1,250,000" or "１，２５０，０００"
+          if (headerHint === 'money' && !/^-?\d{1,3}(?:,\d{3})*(?:\.\d+)?$|^-?\d+(?:\.\d+)?$/.test(nfkcTrimmed)) {
             return { text: str, hits: [] };
           }
-          // For invoice columns with bare 13-digit numbers
-          if (headerHint === 'invoice' && !/^T?\d{12,13}$/i.test(str.replace(/[-\s]/g, ''))) {
+          // For invoice columns with bare 12-13 digit numbers (full-width & lowercase 't' supported)
+          if (headerHint === 'invoice' && !/^T?\d{12,13}$/i.test(nfkcTrimmed.replace(/[-\s]/g, ''))) {
             return { text: str, hits: [] };
           }
-          const replacement = getOrCreateToken(str.trim(), headerHint);
+          const replacement = getOrCreateToken(trimmedOrig, headerHint, str);
           return {
-            text: str.replace(str.trim(), replacement),
-            hits: [{ category: headerHint, original: str.trim(), replacement }],
+            text: str.replace(trimmedOrig, replacement),
+            hits: [{ category: headerHint, original: trimmedOrig, replacement }],
           };
         }
       }
@@ -200,6 +247,15 @@
       if (grid.length === 0) {
         return { grid: [], cellHits: [], totalHits: 0 };
       }
+
+      if (mode === 'dummy') {
+        registerExistingStrings(grid);
+      }
+
+      const customTermsRegex =
+        categories.custom && typeof detector.compileCustomTermsRegex === 'function'
+          ? detector.compileCustomTermsRegex(customTerms)
+          : null;
 
       const headerHints =
         hasHeader && useHeaderHints
@@ -221,6 +277,7 @@
           const res = transformCell(row[c], {
             categories,
             customTerms,
+            customTermsRegex,
             useHeaderHints,
             headerHint: headerHints[c] || null,
           });

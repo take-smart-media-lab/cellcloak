@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CellCloak — 100% Browser-Only CSV/Excel Mojibake Repair, Nayose &amp; Reversible AI Cloak</title>
+  <title>CellCloak — 100%ブラウザ完結 CSV/Excel文字化け修復・名寄せ・生成AI向け可逆ダミー置換</title>
   <meta name="description" content="100%ブラウザ完結・サーバー送信ゼロ。経理・実務CSV/ExcelのShift-JIS/Mac濁点修復、あいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、生成AI向け一貫ダミー置換＆ワンクリック可逆復元ツール CellCloak。">
   <link rel="canonical" href="https://cellcloak.pages.dev/">
   <meta property="og:type" content="website">
@@ -161,7 +161,7 @@
                   <span class="free-tag">FREE</span>
                 </div>
                 <h3 data-i18n="purposeFixTitle">文字化け修復 ＆ Excel安全整形</h3>
-                <p data-i18n="purposeFixDesc">Shift-JIS化け・Mac濁点分離を自動修復。先頭ゼロ（00101等）を落とさず出力。</p>
+                <p data-i18n="purposeFixDesc">Shift-JIS化け・Mac濁点分離を自動修復し UTF-8 BOM CSV 出力（先頭ゼロ保持 .xlsx / CP932 は Pro）。</p>
               </div>
               <div class="purpose-example-chip">
                 <span class="ex-before" data-i18n="exFixBefore">ハ゛ックアッフ゜</span>
@@ -432,7 +432,7 @@
             <button id="exportCp932Btn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportCp932">CP932 (Shift-JIS) CSV</span> <span class="pro-tag">PRO</span></button>
             <button id="exportZipBtn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
             <button id="downloadVaultBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnDownloadVault">ローカル対応表 JSON保存</span> <span class="pro-tag">PRO</span></button>
-            <button id="goRestoreBtn" type="button" class="btn btn-sm hidden" data-i18n="btnGoRestore">Step 2: AI回答を実データに復元 →</button>
+            <button id="goRestoreBtn" type="button" class="btn btn-sm hidden" data-i18n="btnGoRestore">AI回答を実データに復元 →</button>
             <a id="shareXLink" href="https://x.com/intent/tweet?text=CSV%E3%83%BBExcel%E3%81%AE%E6%96%87%E5%AD%97%E5%8C%96%E3%81%91%E4%BF%AE%E5%BE%A9%E3%83%BB%E5%85%88%E9%A0%AD%E3%82%BC%E3%83%AD%E4%BF%9D%E6%8C%81%E3%83%BB%E7%94%9F%E6%88%90AI%E5%90%91%E3%81%91%E5%8F%AF%E9%80%86%E3%83%80%E3%83%9F%E3%83%BC%E7%BD%AE%E6%8F%9B%E3%81%8C100%25%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E5%AE%8C%E7%B5%90%EF%BC%88%E9%80%81%E4%BF%A1%E3%82%BC%E3%83%AD%EF%BC%89%E3%81%A7%E3%81%A7%E3%81%8D%E3%82%8B%20CellCloak%20by%20%40Takeappproject&amp;url=https%3A%2F%2Fcellcloak.pages.dev%2F" target="_blank" rel="noopener noreferrer" class="btn btn-sm" data-i18n="btnShareX">Xでシェア</a>
           </div>
         </section>
@@ -506,7 +506,13 @@
             <strong data-i18n="planFreeTitle">Free</strong>
             <div class="price-amount" data-i18n="planFreePrice">$0</div>
             <div class="price-period" data-i18n="planFreePeriod">永久無料・ログイン不要</div>
-            <ul id="freeFeaturesList" class="feature-list"></ul>
+            <ul id="freeFeaturesList" class="feature-list">
+              <li>1ファイル・最大300行まで処理（登録不要）</li>
+              <li>Shift-JIS / UTF-8 / EUC-JP 自動判別修復</li>
+              <li>Mac濁点（NFD→NFC）修復・空行削除・整形</li>
+              <li>基本PIIマスク（メール・電話・クレカ・APIキー）</li>
+              <li>UTF-8 BOM CSV・AI用Markdown・TSV出力</li>
+            </ul>
           </div>
         </div>
 
@@ -515,9 +521,15 @@
             <strong data-i18n="planProMonthlyTitle">Pro 月額</strong>
             <div class="price-amount" data-i18n="planProMonthlyPrice">$7</div>
             <div class="price-period" data-i18n="planProMonthlyPeriod">/ 月（いつでも解約可能・最大3端末）</div>
-            <ul id="proMonthlyFeaturesList" class="feature-list"></ul>
+            <ul id="proMonthlyFeaturesList" class="feature-list">
+              <li>行数無制限 ＆ 複数ファイル一括バッチ処理・ZIP出力</li>
+              <li>日本実務PII検出（金額・インボイスT+13桁・住所・社名/〇〇様）</li>
+              <li>生成AI向け一貫ダミー置換 ＆ ローカル対応表1クリック可逆復元</li>
+              <li>先頭ゼロ保持ネイティブ .xlsx ＆ CP932 (Shift-JIS) 出力</li>
+              <li>あいまい名寄せ（株式会社/(株)/㈱ 統合）＆ 変換レシピ保存</li>
+            </ul>
           </div>
-          <a id="buyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="btnBuyMonthly">月額 $7 でProを開始（Polar）</a>
+          <a id="buyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="btnBuyMonthly">月額 $7 でProを開始（次画面でプラン選択可）</a>
         </div>
 
         <div class="price-card">
@@ -525,10 +537,15 @@
             <strong data-i18n="planProLifeTitle">Pro 買い切り</strong>
             <div class="price-amount" data-i18n="planProLifePrice">$39</div>
             <div class="price-period" data-i18n="planProLifePeriod">買い切り（追加費用なし・最大3端末）</div>
-            <ul id="proLifeFeaturesList" class="feature-list"></ul>
+            <ul id="proLifeFeaturesList" class="feature-list">
+              <li>Pro 全機能を買い切りで永続利用（約5.5ヶ月分で元が取れます）</li>
+              <li>最大3端末までライセンス認証・解除が自由</li>
+              <li>100%ブラウザ完結・サーバー送信ゼロ・外部Cookieゼロ</li>
+              <li>変換レシピの無制限ローカル保存・再利用</li>
+            </ul>
           </div>
           <div class="price-actions-col">
-            <a id="buyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro" data-i18n="btnBuyLifetime">買い切り $39 でProを購入（Polar）</a>
+            <a id="buyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro" data-i18n="btnBuyLifetime">買い切り $39 を購入（次画面でプラン選択可）</a>
             <button id="pricingLicenseBtn" type="button" class="btn btn-sm" data-i18n="btnOpenLicense">購入済みライセンスキーを入力</button>
           </div>
         </div>
@@ -543,7 +560,15 @@
               <th data-i18n="cmpColPro">Pro ($7/月・$39買い切り)</th>
             </tr>
           </thead>
-          <tbody id="comparisonBody"></tbody>
+          <tbody id="comparisonBody">
+            <tr><td>ファイル数・処理行数</td><td>1ファイル・300行まで</td><td class="cmp-pro">複数ファイル一括・行数無制限</td></tr>
+            <tr><td>文字コード・Mac濁点修復</td><td>Shift-JIS / UTF-8 / EUC-JP</td><td class="cmp-pro">全対応 ＋ CP932 (Shift-JIS) 書き出し</td></tr>
+            <tr><td>先頭ゼロ保持 .xlsx 出力</td><td>UTF-8 BOM CSVのみ</td><td class="cmp-pro">ネイティブ .xlsx（文字列書式ロック）</td></tr>
+            <tr><td>あいまい名寄せ・重複統合</td><td>—（サンプル体験可）</td><td class="cmp-pro">株式会社/(株)/㈱ 統合・空欄補完・マーク</td></tr>
+            <tr><td>PII自動検出範囲</td><td>基本4種（メール/電話/カード/キー）</td><td class="cmp-pro">日本実務フル対応（金額/T番号/住所/社名/カスタム）</td></tr>
+            <tr><td>AI一貫ダミー置換＆可逆復元</td><td>固定マスクのみ（サンプル体験可）</td><td class="cmp-pro">一貫ダミー化＋ローカル対応表で1クリック復元</td></tr>
+            <tr><td>変換レシピ（プリセット）</td><td>内蔵レシピのみ</td><td class="cmp-pro">カスタムレシピ無制限保存</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
@@ -553,10 +578,12 @@
     <div class="footer-inner">
       <div>&copy; 2026 Take &mdash; CellCloak</div>
       <div class="footer-links">
+        <a href="./suite.html" data-i18n="footerSuite">Takeのツール一覧</a>
+        <a href="https://take-smart-media-lab.github.io/redactab/" target="_blank" rel="noopener noreferrer">RedacTab</a>
+        <a href="https://take-smart-media-lab.github.io/guideclean/" target="_blank" rel="noopener noreferrer">GuideClean</a>
         <a href="./legal/privacy.html" data-i18n="footerPrivacy">プライバシーポリシー</a>
         <a href="./legal/terms.html" data-i18n="footerTerms">利用規約</a>
         <a href="./legal/tokushoho.html" data-i18n="footerTokushoho">特定商取引法に基づく表記</a>
-        <a href="./suite.html" data-i18n="footerSuite">Takeのツール一覧</a>
         <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer" data-i18n="footerX">開発者 X (@Takeappproject)</a>
         <a href="mailto:take.app.support@gmail.com"><span data-i18n="footerSupport">サポート</span> (take.app.support@gmail.com)</a>
       </div>
@@ -591,8 +618,8 @@
       <div id="modalUpgradeBox" class="modal-upgrade-box">
         <p class="modal-upgrade-lead" data-i18n="licenseUpgradeLead">行数・ファイル無制限、日本実務PII一貫ダミー置換＆可逆復元、先頭ゼロ保持 .xlsx、CP932出力、あいまい名寄せがすべて解放されます（最大3端末）。</p>
         <div class="modal-buy-row">
-          <a id="modalBuyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="btnBuyMonthly">月額 $7 でProを開始（Polar）</a>
-          <a id="modalBuyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro btn-sm" data-i18n="btnBuyLifetime">買い切り $39 でProを購入（Polar）</a>
+          <a id="modalBuyMonthlyLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="btnBuyMonthly">月額 $7 でProを開始（次画面でプラン選択可）</a>
+          <a id="modalBuyLifetimeLink" href="https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey" target="_blank" rel="noopener noreferrer" class="btn btn-pro btn-sm" data-i18n="btnBuyLifetime">買い切り $39 を購入（次画面でプラン選択可）</a>
         </div>
       </div>
 

@@ -52,6 +52,15 @@ describe('Encoding Engine', () => {
     const res = Encoding.detectAndDecode(eucBytes, 'auto');
     assert.equal(res.encoding, 'euc-jp');
     assert.equal(res.text, 'あいうえお、日本語テスト');
+
+    // EUC-JP appearing AFTER >32KB of ASCII prefix must still be detected as euc-jp (not misclassified as shift-jis)
+    const asciiPrefix = new Uint8Array(35000).fill(0x41); // 35KB of 'A'
+    const combined = new Uint8Array(asciiPrefix.length + eucBytes.length);
+    combined.set(asciiPrefix, 0);
+    combined.set(eucBytes, asciiPrefix.length);
+    const lateRes = Encoding.detectAndDecode(combined, 'auto');
+    assert.equal(lateRes.encoding, 'euc-jp');
+    assert.ok(lateRes.text.endsWith('あいうえお、日本語テスト'));
   });
 
   it('repairs macOS NFD decomposed dakuten and handakuten accurately', () => {
@@ -87,6 +96,8 @@ describe('CSV Engine', () => {
       ['プラス式', '+SUM(A1:A2)'],
       ['アット式', '@IMPORTXML()'],
       ['マイナス式', '-1+2'],
+      ['パイプ式', '|calc'],
+      ['全角空白式', '\u3000=SUM(A1:A2)'],
       ['純負数', '-12500.50'],
       ['カンマ負数', '-1,250,000'],
     ];
@@ -95,6 +106,8 @@ describe('CSV Engine', () => {
     assert.ok(out.includes("'+SUM(A1:A2)"));
     assert.ok(out.includes("'@IMPORTXML()"));
     assert.ok(out.includes("'-1+2"));
+    assert.ok(out.includes("'|calc"));
+    assert.ok(out.includes("'\u3000=SUM(A1:A2)"));
     assert.ok(out.includes('\r\n純負数,-12500.50\r\n'));
     assert.ok(out.includes('\r\nカンマ負数,"-1,250,000"\r\n'));
   });

@@ -22,6 +22,8 @@
     ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',
     // Strictly lock activation to CellCloak-only Polar License Key Benefit UUID(s).
     ALLOWED_BENEFIT_IDS: ['dd2e9603-904d-4f94-883a-4b09a3b7dc53'],
+    // Single multi-plan Polar Checkout Link (user selects Monthly $7 or Lifetime $39 on Polar checkout screen).
+    CHECKOUT_MULTI_PLAN: true,
     CHECKOUT_URL_MONTHLY: 'https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey',
     CHECKOUT_URL_LIFETIME: 'https://buy.polar.sh/polar_cl_0cKwd3vcY4NtuZbn9Qu85TlVZ9EPsaisHO6Sf04JZey',
     ALLOW_LOCAL_DEMO_PRO: false,

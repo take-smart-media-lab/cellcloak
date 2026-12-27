@@ -1,0 +1,24 @@
+# CellCloak & Take Local-First Software Studio
+
+> 100% browser-local business utilities with zero server uploads, zero GA4/tracking cookies, and Japan-business native support (CP932 Shift-JIS, macOS NFD dakuten, leading zeros, Invoice T+13).
+
+## Products
+- **CellCloak** (Web App — Free $0 / Pro $7 mo or $39 lifetime): https://cellcloak.pages.dev/
+  - Repairs Shift-JIS / EUC-JP / macOS NFD CSV & Excel mojibake locally in browser memory.
+  - Protects leading zeros (00101, postal codes, 16+ digit IDs) with native `.xlsx` text-locked export and CP932 CSV export.
+  - Fuzzy deduplication (Nayose) normalizing Japanese corporate suffixes (`株式会社` / `(株)` / `㈱`), full/half-width, and kana.
+  - Consistent reversible pseudonymization for ChatGPT / Claude / Gemini with 1-click local restore.
+- **RedacTab** (Chrome Extension — Free $0 / Pro $5 mo or $29 lifetime): https://take-smart-media-lab.github.io/redactab/
+  - Chrome Web Store: https://chromewebstore.google.com/detail/cnlnbhmpcfghhdedkeccnibonbicehne
+  - Instant on-device PII blur, blackout, and fake-data replacement before live screen sharing, Zoom demos, or 1-shot screenshots.
+- **GuideClean** (Chrome Extension — Free $0 / Pro $7 mo or $39 lifetime): https://take-smart-media-lab.github.io/guideclean/
+  - Chrome Web Store: https://chromewebstore.google.com/detail/mgdcdobidefoabakinpnknbeddonmelp
+  - Click-to-capture step guides & native `.xlsx` test evidence with built-in PII auto-blur and zero cloud uploads.
+
+## Hub & Policies
+- Studio Hub: https://cellcloak.pages.dev/suite.html
+- Privacy Policy: https://cellcloak.pages.dev/legal/privacy.html
+- Terms of Service: https://cellcloak.pages.dev/legal/terms.html
+- Japan Specified Commercial Transactions Act Disclosure: https://cellcloak.pages.dev/legal/tokushoho.html
+- X / Updates: https://x.com/Takeappproject
+- Support: take.app.support@gmail.com

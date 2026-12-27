@@ -23,6 +23,7 @@ function buildHeaders(origin) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
   };
@@ -203,13 +204,18 @@ export async function handleLicenseRequest(context, fetchImpl) {
   }
 
   const key = typeof body.key === 'string' ? body.key.trim() : '';
-  if (!key || key.length > 256) {
+  if (!key || key.length < 6 || key.length > 256 || !/^[A-Za-z0-9][A-Za-z0-9_-]{4,254}[A-Za-z0-9]$/.test(key)) {
     return jsonResponse({ error: 'INVALID_KEY' }, 400, origin);
   }
 
   // Always pin Organization ID server-side
   const organizationId = (env.POLAR_ORGANIZATION_ID || DEFAULT_ORG_ID).trim();
   const allowedBenefits = parseAllowedBenefits(env);
+
+  // Fail-closed: never allow validate/activate when POLAR_ALLOWED_BENEFIT_IDS is missing or placeholder
+  if ((action === 'validate' || action === 'activate') && allowedBenefits.length === 0) {
+    return jsonResponse({ error: 'NOT_CONFIGURED' }, 503, origin);
+  }
 
   const upstreamPayload = {
     key,
@@ -288,13 +294,10 @@ export async function handleLicenseRequest(context, fetchImpl) {
     return jsonResponse({ error: 'UPSTREAM_INVALID_RESPONSE' }, 502, origin);
   }
 
-  // Defense-in-depth Benefit UUID verification on BOTH validate and activate responses
-  if ((action === 'validate' || action === 'activate') && upstreamRes.ok && allowedBenefits.length > 0) {
+  // Defense-in-depth Benefit UUID verification on BOTH validate and activate responses (mandatory !bid check)
+  if ((action === 'validate' || action === 'activate') && upstreamRes.ok) {
     const bid = extractBenefitId(upstreamJson);
-    if (bid && !allowedBenefits.includes(bid)) {
-      return jsonResponse({ error: 'WRONG_PRODUCT' }, 403, origin);
-    }
-    if (action === 'validate' && !bid) {
+    if (!bid || !allowedBenefits.includes(bid)) {
       return jsonResponse({ error: 'WRONG_PRODUCT' }, 403, origin);
     }
   }

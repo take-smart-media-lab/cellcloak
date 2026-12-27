@@ -71,6 +71,14 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.deepEqual(config.ALLOWED_BENEFIT_IDS, ['dd2e9603-904d-4f94-883a-4b09a3b7dc53']);
     assert.ok(config.CHECKOUT_URL_MONTHLY.startsWith('https://buy.polar.sh/'));
     assert.ok(config.CHECKOUT_URL_LIFETIME.startsWith('https://buy.polar.sh/'));
+    assert.equal(config.CHECKOUT_MULTI_PLAN, true);
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+    for (const id of ['buyMonthlyLink', 'buyLifetimeLink', 'modalBuyMonthlyLink', 'modalBuyLifetimeLink']) {
+      assert.ok(
+        indexHtml.includes(`id="${id}" href="${config.CHECKOUT_URL_MONTHLY}"`),
+        `Checkout CTA #${id} must match configured Polar URL`
+      );
+    }
     for (const file of walkFiles(ROOT)) {
       if (file.includes('tests')) continue;
       const content = fs.readFileSync(file, 'utf8');
@@ -102,6 +110,7 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     // Verify SEO / OGP assets and zero katakana brand typo
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'robots.txt')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'sitemap.xml')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'llms.txt')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.js')));
@@ -110,7 +119,11 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     const suiteHtml = fs.readFileSync(path.join(ROOT, 'public', 'suite.html'), 'utf8');
     const suiteI18n = require('../public/suite.js');
     assert.ok(suiteHtml.includes('<main id="main-content">'));
+    assert.ok(suiteHtml.includes('RedacTab'));
+    assert.equal(/MaskClean/i.test(suiteHtml), false, 'Old brand MaskClean must not remain in suite.html');
+    assert.equal(/MaskClean/i.test(JSON.stringify(suiteI18n.MESSAGES)), false, 'Old brand MaskClean must not remain in suite.js');
     assert.ok(suiteHtml.includes('https://chromewebstore.google.com/detail/cnlnbhmpcfghhdedkeccnibonbicehne'));
+    assert.equal(suiteHtml.includes('cninbhmpcfghhdedkeccnibonbicehne'), false, 'Typo CWS ID must not appear');
     assert.ok(suiteHtml.includes('https://chromewebstore.google.com/detail/mgdcdobidefoabakinpnknbeddonmelp'));
     assert.equal(suiteHtml.includes('セルクローク'), false);
     const suiteKeys = [...new Set([...suiteHtml.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];

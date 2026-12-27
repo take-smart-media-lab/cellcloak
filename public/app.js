@@ -86,17 +86,36 @@
     },
   };
 
+  const MAX_INPUT_FILE_BYTES = 50 * 1024 * 1024; // 50 MB per input file
+  const BLOCKED_BINARY_EXT_RE = /\.(?:xls|xlsb|xlsm|pdf|doc|docx|ppt|pptx|png|jpe?g|gif|webp|bmp|ico|mp3|mp4|mov|zip|7z|rar|gz|tar|exe|dll|dmg)$/i;
+
   const DEMO_RESTORE_VAULT = {
     version: 1,
     product: 'CellCloak',
     entries: [
       { token: '会社_001', original: '株式会社山田商事', category: 'jpOrgName' },
-      { token: '人物_001様', original: '田中太郎様', category: 'jpPerson' },
+      { token: '人物_001', original: '田中太郎', category: 'jpPerson' },
       { token: '[金額_001]', original: '¥1,250,000', category: 'money' },
       { token: 'T0000000000001', original: 'T1234567890123', category: 'invoice' },
       { token: 'user_001@example.invalid', original: 'taro.tanaka@yamada-shoji.co.jp', category: 'email' },
     ],
   };
+
+  const DEMO_RESTORE_VAULT_EN = {
+    version: 1,
+    product: 'CellCloak',
+    entries: [
+      { token: 'Company_001', original: 'Northwind Trading Co.', category: 'jpOrgName' },
+      { token: 'Person_001', original: 'Alex Morgan', category: 'jpPerson' },
+      { token: '[AMOUNT_001]', original: '$12,500.00', category: 'money' },
+      { token: 'T0000000000001', original: 'T1234567890123', category: 'invoice' },
+      { token: 'user_001@example.invalid', original: 'alex.morgan@northwind.example', category: 'email' },
+    ],
+  };
+
+  function getDemoRestoreVault() {
+    return state.locale === 'en' ? DEMO_RESTORE_VAULT_EN : DEMO_RESTORE_VAULT;
+  }
 
   const state = {
     locale: I18n.detectLocale(),
@@ -149,6 +168,38 @@
     return String(name || 'cellcloak').replace(/\.[^.]+$/, '');
   }
 
+  function sanitizeArchiveSegment(name, fallback) {
+    const cleaned = String(name || fallback || 'file')
+      .replace(/[\x00-\x1f\x7f]/g, '')
+      .replace(/[\\/]+/g, '_')
+      .replace(/\.\.+/g, '_')
+      .replace(/[:*?"<>|]/g, '_')
+      .replace(/^[\s._]+|[\s._]+$/g, '')
+      .slice(0, 80);
+    return cleaned || fallback || 'file';
+  }
+
+  function isUnsupportedBinaryBytes(bytes, lowerName) {
+    if (BLOCKED_BINARY_EXT_RE.test(lowerName)) return true;
+    if (!bytes || bytes.length < 4) return false;
+    // OLE2 (.xls/.doc), PDF (%PDF), PNG, JPEG, ZIP (non-.xlsx)
+    if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return true;
+    if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) return true;
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return true;
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return true;
+    // Check for NUL bytes in non-UTF-16 files (binary executable / random binary)
+    const hasUtf16Bom =
+      (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff);
+    if (!hasUtf16Bom) {
+      const sampleLen = Math.min(bytes.length, 4096);
+      for (let i = 0; i < sampleLen; i++) {
+        if (bytes[i] === 0x00) return true;
+      }
+    }
+    return false;
+  }
+
   function todayStamp() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -193,8 +244,17 @@
 
   function applyLocale() {
     document.documentElement.lang = state.locale;
+    document.title = t('pageTitle');
     $('langJaBtn').classList.toggle('active', state.locale === 'ja');
     $('langEnBtn').classList.toggle('active', state.locale === 'en');
+
+    const shareLink = $('shareXLink');
+    if (shareLink) {
+      const shareText = state.locale === 'en'
+        ? 'Repair Shift-JIS/macOS CSVs, lock leading zeros, and cloak/restore spreadsheets for ChatGPT & Claude 100% locally in your browser — CellCloak by @Takeappproject'
+        : 'CSV・Excelの文字化け修復・先頭ゼロ保持・生成AI向け可逆ダミー置換が100%ブラウザ完結（送信ゼロ）でできる CellCloak by @Takeappproject';
+      shareLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent('https://cellcloak.pages.dev/')}`;
+    }
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
@@ -224,6 +284,12 @@
     try {
       localStorage.setItem('cellcloak_locale', state.locale);
     } catch (_e) {}
+    if (state.files.length === 1 && state.files[0].isSample) {
+      const refreshedSample = buildSampleFileItem();
+      state.files = [refreshedSample];
+      state.activeFileId = refreshedSample.id;
+      renderFileQueue();
+    }
     applyLocale();
     if (state.files.length > 0) processAllFiles();
   }
@@ -305,14 +371,22 @@
 
   async function handleDeactivateLicense() {
     const btn = $('deactivateLicenseBtn');
+    const feedback = $('licenseFeedback');
+    feedback.classList.add('hidden');
     btn.disabled = true;
     try {
       const res = await License.deactivateLicense();
+      if (res && res.remoteDeactivated === false) {
+        feedback.textContent = t('deactivateRemoteWarn');
+        feedback.classList.remove('hidden');
+        showToast(t('deactivateRemoteWarn'), 6000);
+        return;
+      }
       state.isPro = false;
       $('licenseKeyInput').value = '';
       enforceFreeControls();
       updatePlanUI();
-      showToast(res && res.remoteDeactivated === false ? t('deactivateRemoteWarn') : t('deactivateSuccess'), 5000);
+      showToast(t('deactivateSuccess'), 5000);
       if (state.files.length > 0) processAllFiles();
     } finally {
       btn.disabled = false;
@@ -359,6 +433,9 @@
     const active = getActiveFile();
     if (state.purpose === 'nayose' && active && active.isSample) {
       banner.textContent = t('purposeNoticeNayoseDemo');
+      banner.classList.remove('hidden');
+    } else if (state.purpose === 'ai' && active && active.isSample) {
+      banner.textContent = t('purposeNoticeAiDemo');
       banner.classList.remove('hidden');
     } else if (state.purpose === 'ai') {
       banner.textContent = t('purposeNoticeAiFree');
@@ -454,6 +531,8 @@
       setPreviewMode('diff');
       if (purpose === 'nayose' && !state.isPro) {
         showToast(t('nayoseDemoToast'), 4500);
+      } else if (purpose === 'ai' && !state.isPro) {
+        showToast(t('cloakDemoToast'), 4500);
       }
     }
 
@@ -470,23 +549,34 @@
     }
   }
 
-  // ---- Sample Data (Realistic Messy Japanese Business CSV with macOS NFD & Leading Zeros) ----
+  // ---- Sample Data (Localized Realistic Business CSV with macOS NFD & Leading Zeros) ----
   function buildSampleFileItem() {
-    const sampleCsv = [
-      '取引先コード,取引先名,担当者,メールアドレス,電話番号,郵便番号,住所,インボイス番号,請求金額,備考',
-      '00101,株式会社山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,090-1234-5678,012-3456,東京都千代田区丸の内1-1-1,T1234567890123,"¥1,250,000",ハ\u3099ックアッフ\u309a完了・定期請求',
-      '00101,(株)山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,０９０－１２３４－５６７８,012-3456,,T1234567890123,"¥1,250,000",重複登録テスト',
-      '00102,合同会社サクラテック,佐藤花子様,hanako@sakuratech.jp,03-5555-0199,150-0002,大阪府大阪市北区梅田2-4-9,T9876543210987,"480,000円",テ\u3099ータ移行支援費',
-      '00103,㈱山田商事,鈴木一郎様,ichiro@yamada-shoji.co.jp,080-9876-5432,001-0001,北海道札幌市北区北6条西4丁目,T1234567890123,"¥320,000",APIキー sk-proj-abcd1234567890efghijkl 要削除',
-      '',
-      '00104,有限会社ミライ企画,高橋健太様,kenta@mirai-kikaku.co.jp,0120-123-456,460-0008,愛知県名古屋市中区栄3-5-1,T5555666677778,85万円,カ\u3099イト\u3099作成・先頭ゼロ社員番号テスト',
-    ].join('\r\n');
+    const isEn = state.locale === 'en';
+    const sampleCsv = isEn
+      ? [
+          'VendorCode,Company,Contact,Email,Phone,Postal,Address,TaxID,Amount,Notes',
+          '00101,Northwind Trading Co.,Alex Morgan,alex.morgan@northwind.example,(415) 555-0123,94107,100 Market St San Francisco,T1234567890123,"$12,500.00",ハ\u3099ックアッフ\u309a Q1 retainer',
+          '00101,Northwind Trading Inc.,Alex Morgan,alex.morgan@northwind.example,(415) 555-0123,94107,,T1234567890123,"$12,500.00",Duplicate entry test',
+          '00102,Apex Cloud LLC,Maya Chen,maya@apexcloud.example,(212) 555-0199,10001,350 Fifth Ave New York,T9876543210987,"$4,800.00",テ\u3099ータ migration support',
+          '00103,Northwind Trading Co.,Sam Rivera,sam@northwind.example,(415) 555-0144,94107,100 Market St San Francisco,T1234567890123,"$3,200.00",Remove key sk-proj-abcd1234567890efghijkl',
+          '',
+          '00104,Summit Systems Corp.,Jordan Lee,jordan@summit.example,(312) 555-0188,60601,233 S Wacker Dr Chicago,T5555666677778,"$8,500.00",Leading-zero code test',
+        ].join('\r\n')
+      : [
+          '取引先コード,取引先名,担当者,メールアドレス,電話番号,郵便番号,住所,インボイス番号,請求金額,備考',
+          '00101,株式会社山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,090-1234-5678,012-3456,東京都千代田区丸の内1-1-1,T1234567890123,"¥1,250,000",ハ\u3099ックアッフ\u309a完了・定期請求',
+          '00101,(株)山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,０９０－１２３４－５６７８,012-3456,,T1234567890123,"¥1,250,000",重複登録テスト',
+          '00102,合同会社サクラテック,佐藤花子様,hanako@sakuratech.jp,03-5555-0199,150-0002,大阪府大阪市北区梅田2-4-9,T9876543210987,"480,000円",テ\u3099ータ移行支援費',
+          '00103,㈱山田商事,鈴木一郎様,ichiro@yamada-shoji.co.jp,080-9876-5432,001-0001,北海道札幌市北区北6条西4丁目,T1234567890123,"¥320,000",APIキー sk-proj-abcd1234567890efghijkl 要削除',
+          '',
+          '00104,有限会社ミライ企画,高橋健太様,kenta@mirai-kikaku.co.jp,0120-123-456,460-0008,愛知県名古屋市中区栄3-5-1,T5555666677778,85万円,カ\u3099イト\u3099作成・先頭ゼロ社員番号テスト',
+        ].join('\r\n');
 
     const bytes = Encoding.encodeUtf8(sampleCsv);
     const parsed = Csv.parseCsv(sampleCsv);
     return {
       id: `sample-${Date.now()}`,
-      name: 'sample_japanese_invoices.csv',
+      name: isEn ? 'sample_business_invoices_en.csv' : 'sample_japanese_invoices.csv',
       isSample: true,
       type: 'csv',
       rawBytes: bytes,
@@ -512,6 +602,10 @@
 
     const loadedItems = [];
     for (const file of toLoad) {
+      if (file.size > MAX_INPUT_FILE_BYTES) {
+        showToast(t('errFileTooLarge', { name: file.name }), 5000);
+        continue;
+      }
       const buf = await file.arrayBuffer();
       const bytes = new Uint8Array(buf);
       const lower = file.name.toLowerCase();
@@ -530,9 +624,16 @@
             activeSheetIndex: 0,
             rawGrid: parsed.sheets[0] ? parsed.sheets[0].grid : [],
           });
-        } catch (_err) {
-          showToast(t('errXlsxRead', { name: file.name }));
+        } catch (err) {
+          const code = err && err.message ? String(err.message) : '';
+          if (code === 'XLSX_ROW_LIMIT_EXCEEDED' || code === 'XLSX_COL_LIMIT_EXCEEDED' || code === 'XLSX_SHEET_TOO_LARGE') {
+            showToast(t('errXlsxLimits', { name: file.name }), 5500);
+          } else {
+            showToast(t('errXlsxRead', { name: file.name }), 5000);
+          }
         }
+      } else if (isUnsupportedBinaryBytes(bytes, lower)) {
+        showToast(t('errUnsupportedBinary', { name: file.name }), 5500);
       } else {
         const decoded = Encoding.detectAndDecode(bytes, 'auto');
         const parsed = Csv.parseCsv(decoded.text);
@@ -822,11 +923,23 @@
     state.processed.clear();
     const settings = readCurrentSettings();
 
-    const pseudoSession = settings.piiEnabled
+    // Allow Free users to experience full Consistent Dummy + 1-Click Restore strictly on the built-in sample CSV
+    const isCloakSampleDemo =
+      !state.isPro &&
+      state.purpose === 'ai' &&
+      state.files.length > 0 &&
+      state.files.every((f) => Boolean(f.isSample));
+
+    const effectivePiiMode = isCloakSampleDemo ? 'dummy' : settings.piiMode;
+    const effectivePiiCats = isCloakSampleDemo
+      ? { email: true, phone: true, card: true, secrets: true, invoice: true, money: true, postal: true, jpOrgName: true, custom: false }
+      : settings.categories;
+
+    const pseudoSession = settings.piiEnabled || isCloakSampleDemo
       ? Pseudonymizer.createSession({
           locale: state.locale,
-          mode: settings.piiMode,
-          categories: settings.categories,
+          mode: effectivePiiMode,
+          categories: effectivePiiCats,
           customTerms: settings.customTerms,
         })
       : null;
@@ -867,8 +980,8 @@
       if (pseudoSession) {
         const piiResult = pseudoSession.transformGrid(cleanResult.grid, {
           hasHeader: settings.hasHeader,
-          useHeaderHints: settings.useHeaderHints,
-          categories: settings.categories,
+          useHeaderHints: settings.useHeaderHints || isCloakSampleDemo,
+          categories: effectivePiiCats,
           customTerms: settings.customTerms,
         });
         outputGrid = piiResult.grid;
@@ -900,9 +1013,9 @@
       });
     }
 
-    if (pseudoSession && settings.piiMode === 'dummy') {
+    if (pseudoSession && effectivePiiMode === 'dummy') {
       const vault = pseudoSession.exportVault();
-      state.sessionVault = vault.entryCount > 0 ? vault : null;
+      state.sessionVault = vault.entryCount > 0 ? Object.assign({}, vault, { isSampleDemo: isCloakSampleDemo }) : null;
     } else {
       state.sessionVault = null;
     }
@@ -1194,7 +1307,8 @@
     state.files.forEach((f, idx) => {
       const res = state.processed.get(f.id);
       if (!res) return;
-      const base = `${String(idx + 1).padStart(2, '0')}_${baseNameWithoutExt(f.name)}`;
+      const safeStem = sanitizeArchiveSegment(baseNameWithoutExt(f.name), `file_${idx + 1}`);
+      const base = `${String(idx + 1).padStart(2, '0')}_${safeStem}`;
       const csvBytes = Encoding.encodeUtf8Bom(Csv.stringifyCsv(res.outputGrid, { formulaGuard }));
       const xlsxBytes = XlsxWriter.buildTableXlsx(
         [{ name: baseNameWithoutExt(f.name), grid: res.outputGrid }],
@@ -1307,12 +1421,14 @@
     const el = $('vaultStatusText');
     const vault = getActiveVault();
     if (vault && Array.isArray(vault.entries) && vault.entries.length > 0) {
-      state.isRestoreDemo = false;
-      el.textContent = t('vaultStatusActive', { count: vault.entries.length });
-      renderMappingChips(vault, false);
+      state.isRestoreDemo = Boolean(vault.isSampleDemo);
+      el.textContent = vault.isSampleDemo
+        ? t('vaultStatusDemo')
+        : t('vaultStatusActive', { count: vault.entries.length });
+      renderMappingChips(vault, Boolean(vault.isSampleDemo));
     } else if (state.isRestoreDemo) {
       el.textContent = t('vaultStatusDemo');
-      renderMappingChips(DEMO_RESTORE_VAULT, true);
+      renderMappingChips(getDemoRestoreVault(), true);
     } else {
       el.textContent = t('vaultStatusEmpty');
       renderMappingChips(null, false);
@@ -1320,13 +1436,13 @@
   }
 
   function handleTryRestoreSample() {
-    const activeVault = state.isPro ? getActiveVault() : null;
-    const vaultToUse = activeVault || DEMO_RESTORE_VAULT;
-    const isDemo = !activeVault;
+    const activeVault = getActiveVault();
+    const vaultToUse = activeVault || getDemoRestoreVault();
+    const isDemo = !state.isPro || Boolean(vaultToUse.isSampleDemo);
 
     const sampleAiText = state.locale === 'ja'
-      ? '【AI分析サマリー】\n今月の主要請求先である 会社_001（担当: 人物_001様 / 連絡先: user_001@example.invalid）への請求金額は [金額_001] です。\n適格請求書発行事業者番号 T0000000000001 の登録も確認済みのため、このまま経理承認へ進めて問題ありません。'
-      : '[AI Analysis Summary]\nPrimary invoice recipient 会社_001 (Contact: 人物_001様 / user_001@example.invalid) has an open balance of [金額_001].\nTax Registration T0000000000001 is verified and ready for accounting approval.';
+      ? '【AI分析サマリー】\n今月の主要請求先である 会社_001（担当: 人物_001さん / 連絡先: user_001@example.invalid）への請求金額は [金額_001] です。\n適格請求書発行事業者番号 T0000000000001 の登録も確認済みのため、このまま経理承認へ進めて問題ありません。'
+      : '[AI Analysis Summary]\nPrimary vendor Company_001 (Contact: Person_001 / user_001@example.invalid) has an open invoice of [AMOUNT_001].\nTax ID T0000000000001 is verified and ready for accounting approval.';
 
     $('restoreInput').value = sampleAiText;
     const res = Pseudonymizer.restoreText(sampleAiText, vaultToUse);
@@ -1369,8 +1485,9 @@
   }
 
   function handleRunRestoreText() {
-    if (!requireProOrPrompt()) return;
     const vault = getActiveVault();
+    const isSampleVault = Boolean(vault && vault.isSampleDemo);
+    if (!isSampleVault && !requireProOrPrompt()) return;
     if (!vault) {
       showToast(t('vaultStatusEmpty'));
       return;
@@ -1379,7 +1496,11 @@
     $('restoreOutput').value = res.text;
     $('copyRestoredBtn').disabled = !res.text;
     $('downloadRestoredTxtBtn').disabled = !res.text;
-    showToast(t('restoredToast', { count: res.restoredCount }));
+    showToast(
+      isSampleVault
+        ? t('demoRestoredToast', { count: res.restoredCount })
+        : t('restoredToast', { count: res.restoredCount })
+    );
   }
 
   async function handleRestoreFile(file) {
@@ -1388,6 +1509,10 @@
     const vault = getActiveVault();
     if (!vault) {
       showToast(t('vaultStatusEmpty'));
+      return;
+    }
+    if (file.size > MAX_INPUT_FILE_BYTES) {
+      showToast(t('errFileTooLarge', { name: file.name }), 5000);
       return;
     }
     try {
@@ -1408,10 +1533,12 @@
         const outBytes = XlsxWriter.buildTableXlsx(restoredSheets, { hasHeader, formulaGuard });
         triggerDownload(
           outBytes,
-          `${baseNameWithoutExt(file.name)}_restored.xlsx`,
+          `${sanitizeArchiveSegment(baseNameWithoutExt(file.name), 'cellcloak')}_restored.xlsx`,
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         );
         showToast(t('restoredToast', { count: totalRestored }));
+      } else if (isUnsupportedBinaryBytes(bytes, lower)) {
+        showToast(t('errUnsupportedBinary', { name: file.name }), 5500);
       } else {
         const decoded = Encoding.detectAndDecode(bytes, 'auto');
         const parsed = Csv.parseCsv(decoded.text);
@@ -1419,13 +1546,21 @@
         const csvOut = Csv.stringifyCsv(rr.grid, { formulaGuard });
         triggerDownload(
           Encoding.encodeUtf8Bom(csvOut),
-          `${baseNameWithoutExt(file.name)}_restored.csv`,
+          `${sanitizeArchiveSegment(baseNameWithoutExt(file.name), 'cellcloak')}_restored.csv`,
           'text/csv;charset=utf-8'
         );
         showToast(t('restoredToast', { count: rr.restoredCount }));
       }
-    } catch (_err) {
-      showToast(t('errXlsxRead', { name: file.name }));
+    } catch (err) {
+      const lower = file.name.toLowerCase();
+      const code = err && err.message ? String(err.message) : '';
+      if (code === 'XLSX_ROW_LIMIT_EXCEEDED' || code === 'XLSX_COL_LIMIT_EXCEEDED' || code === 'XLSX_SHEET_TOO_LARGE') {
+        showToast(t('errXlsxLimits', { name: file.name }), 5500);
+      } else if (lower.endsWith('.xlsx')) {
+        showToast(t('errXlsxRead', { name: file.name }), 5000);
+      } else {
+        showToast(t('errFileRead', { name: file.name }), 5000);
+      }
     }
   }
 
@@ -1711,7 +1846,7 @@
     applyLocale();
     updateBreadcrumbs();
 
-    if (initial.active) {
+    if (initial.active || initial.needsRevalidation) {
       const refreshed = await License.refreshLicenseIfStale();
       if (Boolean(refreshed.active) !== state.isPro) {
         state.isPro = Boolean(refreshed.active);

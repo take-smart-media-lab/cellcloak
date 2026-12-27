@@ -152,6 +152,50 @@ describe('Client License Manager (Polar + Benefit ID Lock)', () => {
     assert.equal(revalidated, true);
     assert.equal(r2.active, false);
   });
+
+  it('blocks empty-key + future-date localStorage forgery and preserves activationId when remote deactivate fails', async () => {
+    const storage = createMockStorage();
+    // Forged empty key with future timestamp must fail closed immediately
+    storage.setItem(
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: '   ', activationId: '', checkedAt: Date.now() + 365 * 86400 * 1000 })
+    );
+    const mgr = License.createLicenseManager({
+      storage,
+      config: { ALLOWED_BENEFIT_IDS: [VALID_BENEFIT] },
+      fetchImpl: async () => {
+        throw new Error('Offline');
+      },
+    });
+    assert.equal(mgr.getLicenseState().active, false);
+
+    // checkedAt <= 0 must also fail closed immediately
+    storage.setItem(
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: 'CCLK-VALID-1234', activationId: 'act_1', checkedAt: 0 })
+    );
+    assert.equal(mgr.getLicenseState().active, false);
+
+    // Future checkedAt (> +24h) denies Pro synchronously while allowing forced revalidation
+    storage.setItem(
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: 'CCLK-VALID-1234', activationId: 'act_1', checkedAt: Date.now() + 48 * 3600 * 1000 })
+    );
+    const futureState = mgr.getLicenseState();
+    assert.equal(futureState.active, false);
+    assert.equal(futureState.needsRevalidation, true);
+
+    // Failed remote deactivate MUST keep local activationId so user never burns 1 of 3 device slots permanently
+    storage.setItem(
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: 'CCLK-VALID-1234', activationId: 'act_keep_me', checkedAt: Date.now() })
+    );
+    const failDeact = await mgr.deactivateLicense();
+    assert.equal(failDeact.ok, false);
+    assert.equal(failDeact.remoteDeactivated, false);
+    assert.equal(mgr.getLicenseState().active, true);
+    assert.equal(mgr.getLicenseState().activationId, 'act_keep_me');
+  });
 });
 
 describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)', () => {
@@ -278,5 +322,51 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
     assert.equal(json.error, 'WRONG_PRODUCT');
     // Polar /activate must NEVER have been called!
     assert.deepEqual(polarUrlsCalled, ['https://api.polar.sh/v1/customer-portal/license-keys/validate']);
+  });
+
+  it('fails closed with HTTP 503 when POLAR_ALLOWED_BENEFIT_IDS is missing or placeholder, sets HSTS, and requires benefit_id on activate', async () => {
+    const { handleLicenseRequest } = await loadProxy();
+    const req503 = new Request('https://cellcloak.pages.dev/api/license/validate', {
+      method: 'POST',
+      headers: { Origin: 'https://cellcloak.pages.dev', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'CCLK-VALID-1234' }),
+    });
+    const res503 = await handleLicenseRequest(
+      { request: req503, params: { action: 'validate' }, env: { POLAR_ALLOWED_BENEFIT_IDS: 'REPLACE_WITH_UUID' } },
+      async () => { throw new Error('Must fail closed before calling Polar'); }
+    );
+    assert.equal(res503.status, 503);
+    assert.equal((await res503.json()).error, 'NOT_CONFIGURED');
+    assert.ok((res503.headers.get('Strict-Transport-Security') || '').includes('max-age=31536000'));
+
+    // Rejects malformed / too-short keys (400)
+    const badKeyReq = new Request('https://cellcloak.pages.dev/api/license/validate', {
+      method: 'POST',
+      headers: { Origin: 'https://cellcloak.pages.dev', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'a b!' }),
+    });
+    const badKeyRes = await handleLicenseRequest(
+      { request: badKeyReq, params: { action: 'validate' }, env: { POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid' } },
+      async () => { throw new Error('Must reject invalid key format'); }
+    );
+    assert.equal(badKeyRes.status, 400);
+
+    // Rejects /activate response missing benefit_id (403 WRONG_PRODUCT)
+    const missingBidReq = new Request('https://cellcloak.pages.dev/api/license/activate', {
+      method: 'POST',
+      headers: { Origin: 'https://cellcloak.pages.dev', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'CCLK-VALID-1234' }),
+    });
+    const missingBidRes = await handleLicenseRequest(
+      { request: missingBidReq, params: { action: 'activate' }, env: { POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid' } },
+      async (url) => {
+        if (url.endsWith('/validate')) {
+          return new Response(JSON.stringify({ status: 'granted', benefit_id: 'cellcloak-benefit-uuid' }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ id: 'act_no_bid' }), { status: 200 });
+      }
+    );
+    assert.equal(missingBidRes.status, 403);
+    assert.equal((await missingBidRes.json()).error, 'WRONG_PRODUCT');
   });
 });

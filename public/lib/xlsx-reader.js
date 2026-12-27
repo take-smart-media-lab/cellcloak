@@ -158,7 +158,7 @@
       const dataEnd = dataStart + compSize;
       if (dataEnd > bytes.length) throw new Error('INVALID_ZIP_BOUNDS');
 
-      entries.set(name, {
+      entries.set(name.toLowerCase(), {
         name,
         method,
         compressed: bytes.subarray(dataStart, dataEnd),
@@ -170,7 +170,7 @@
   }
 
   async function extractEntryText(entries, path, budget) {
-    const normalized = path.replace(/^\/+/, '');
+    const normalized = path.replace(/^\/+/, '').toLowerCase();
     const entry = entries.get(normalized);
     if (!entry) return null;
     const remaining = budget ? Math.min(MAX_ENTRY_BYTES, budget.remaining) : MAX_ENTRY_BYTES;
@@ -256,10 +256,13 @@
     return dateStyles;
   }
 
-  function excelSerialToIsoDate(serial) {
+  function excelSerialToIsoDate(serial, isDate1904) {
     const num = Number(serial);
-    if (!Number.isFinite(num) || num < 1 || num > 2958465) return String(serial);
-    const utcMs = Math.round((num - 25569) * 86400 * 1000);
+    const minSerial = isDate1904 ? 0 : 1;
+    if (!Number.isFinite(num) || num < minSerial || num > 2958465) return String(serial);
+    // 1900 date system epoch offset = 25569 days; macOS Excel 1904 date system offset = 24107 days
+    const epochOffset = isDate1904 ? 24107 : 25569;
+    const utcMs = Math.round((num - epochOffset) * 86400 * 1000);
     const d = new Date(utcMs);
     if (Number.isNaN(d.getTime())) return String(serial);
     const pad = (n) => String(n).padStart(2, '0');
@@ -271,7 +274,7 @@
     return datePart;
   }
 
-  function parseWorksheetXml(xml, sharedStrings, dateStyles) {
+  function parseWorksheetXml(xml, sharedStrings, dateStyles, isDate1904) {
     if (!xml) return [];
     const sheetDataMatch = /<sheetData(?:\s[^>]*)?>([\s\S]*?)<\/sheetData>/.exec(xml);
     if (!sheetDataMatch) return [];
@@ -291,7 +294,13 @@
       sequentialRowIdx = rowIdx + 1;
       const rowContent = rowMatch[2];
       if (!rowContent) continue; // Self-closing empty <row/>
-      if (rowIdx < 0 || rowIdx >= MAX_ROWS) continue;
+      if (rowIdx < 0) continue;
+      if (rowIdx >= MAX_ROWS) {
+        if (/<(?:v|t)\b[^>]*>[^<]+<\/(?:v|t)>/.test(rowContent)) {
+          throw new Error('XLSX_ROW_LIMIT_EXCEEDED');
+        }
+        continue;
+      }
 
       const cellRe = /<c(?:\s((?:[^>"']|"[^"]*"|'[^']*')*?))?(?:\/>|>([\s\S]*?)<\/c>)/g;
       let cellMatch;
@@ -307,7 +316,7 @@
           if (refMatch) colIdx = colLettersToIndex(refMatch[1]);
         }
         sequentialColIdx = colIdx + 1;
-        if (colIdx < 0 || colIdx >= MAX_COLS) continue;
+        if (colIdx < 0) continue;
 
         const cellType = attrs.t || 'n';
         let value = '';
@@ -332,7 +341,7 @@
           } else {
             const styleIdx = attrs.s !== undefined ? parseInt(attrs.s, 10) : -1;
             if (rawV !== '' && dateStyles.has(styleIdx)) {
-              value = excelSerialToIsoDate(rawV);
+              value = excelSerialToIsoDate(rawV, isDate1904);
             } else {
               value = rawV;
             }
@@ -341,6 +350,9 @@
 
         // Ignore completely empty formatted cells when expanding bounds (prevents stray Excel formatting OOM)
         if (value === '') continue;
+        if (colIdx >= MAX_COLS) {
+          throw new Error('XLSX_COL_LIMIT_EXCEEDED');
+        }
 
         let rowObj = rowsMap.get(rowIdx);
         if (!rowObj) {
@@ -412,6 +424,8 @@
     const stylesXml = await extractEntryText(entries, 'xl/styles.xml', budget);
     const dateStyles = parseDateStyleIndices(stylesXml);
 
+    const isDate1904 = /<workbookPr\b[^>]*\bdate1904\s*=\s*(?:"(?:1|true)"|'(?:1|true)')/i.test(workbookXml);
+
     const sheets = [];
     const sheetRe = /<sheet\s+((?:[^>"']|"[^"]*"|'[^']*')*?)\/?>/g;
     let sm;
@@ -422,7 +436,7 @@
       const rId = attrs['r:id'] || attrs.id;
       const target = (rId && relMap.get(rId)) || `xl/worksheets/sheet${idx}.xml`;
       const sheetXml = await extractEntryText(entries, target, budget);
-      const grid = parseWorksheetXml(sheetXml, sharedStrings, dateStyles);
+      const grid = parseWorksheetXml(sheetXml, sharedStrings, dateStyles, isDate1904);
       sheets.push({ name, grid });
       idx++;
     }

@@ -44,11 +44,9 @@
     for (let b = 0x40; b <= 0x7e; b++) trails.push(b);
     for (let b = 0x80; b <= 0xfc; b++) trails.push(b);
 
-    // Decode row-by-row using a tiny reusable buffer to preserve exact 1-to-1 pair alignment
-    const pairBuf = new Uint8Array(2);
+    // Batch decode per lead using 0x1F separator for exact 1-to-1 pair alignment
     for (let li = 0; li < leads.length; li++) {
       const lead = leads[li];
-      // Batch decode per lead with ASCII 0x00 separator? No, 2-byte decode in chunks with separator 0x1F is ultra-fast & exact!
       const chunk = new Uint8Array(trails.length * 3);
       for (let ti = 0; ti < trails.length; ti++) {
         chunk[ti * 3] = lead;
@@ -73,7 +71,6 @@
         }
       }
     }
-    void pairBuf;
 
     // Crucial Windows-31J / macOS / Unicode compatibility aliases
     const compatAliases = [
@@ -119,20 +116,29 @@
     }
   }
 
-  function hasHighBytes(bytes) {
+  function findFirstHighByte(bytes) {
     for (let i = 0; i < bytes.length; i++) {
-      if (bytes[i] >= 0x80) return true;
+      if (bytes[i] >= 0x80) return i;
     }
-    return false;
+    return -1;
   }
 
   /**
    * Scores how natural a decoded Japanese/English business text looks.
-   * Higher is better; heavy penalty for U+FFFD replacement chars & C1 control chars.
+   * Starts sampling from the first non-ASCII character so large ASCII headers never mask EUC-JP/Shift-JIS.
    */
   function scoreDecodedText(text) {
     if (!text) return 0;
-    const sample = text.length > 32768 ? text.slice(0, 32768) : text;
+    let firstNonAscii = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text.charCodeAt(i) >= 0x80) {
+        firstNonAscii = i;
+        break;
+      }
+    }
+    const sample = text.length - firstNonAscii > 32768
+      ? text.slice(firstNonAscii, firstNonAscii + 32768)
+      : text.slice(firstNonAscii);
     let score = 0;
     let replacements = 0;
     let weirdControls = 0;
@@ -179,14 +185,16 @@
 
   /**
    * Byte-level structural validity score for EUC-JP vs Shift-JIS.
+   * Starts from the first non-ASCII byte so files with >32KB ASCII prefixes are still scored accurately.
    */
-  function scoreByteStructure(bytes, encoding) {
-    const len = Math.min(bytes.length, 32768);
+  function scoreByteStructure(bytes, encoding, startOffset) {
+    const start = typeof startOffset === 'number' && startOffset > 0 ? startOffset : 0;
+    const len = Math.min(bytes.length, start + 32768);
     let validPairs = 0;
     let invalidBytes = 0;
 
     if (encoding === 'shift-jis') {
-      for (let i = 0; i < len; i++) {
+      for (let i = start; i < len; i++) {
         const b = bytes[i];
         if (b <= 0x7f) continue;
         if (b >= 0xa1 && b <= 0xdf) {
@@ -209,7 +217,7 @@
         }
       }
     } else if (encoding === 'euc-jp') {
-      for (let i = 0; i < len; i++) {
+      for (let i = start; i < len; i++) {
         const b = bytes[i];
         if (b <= 0x7f) continue;
         if (b === 0x8e && i + 1 < len && bytes[i + 1] >= 0xa1 && bytes[i + 1] <= 0xdf) {
@@ -281,7 +289,8 @@
     }
 
     // 2. Pure ASCII -> UTF-8
-    if (!hasHighBytes(bytes)) {
+    const firstHighByte = findFirstHighByte(bytes);
+    if (firstHighByte === -1) {
       return {
         text: decodeWithEncoding(bytes, 'utf-8'),
         encoding: 'utf-8',
@@ -301,12 +310,12 @@
       };
     }
 
-    // 4. Compare Shift-JIS (CP932) vs EUC-JP
+    // 4. Compare Shift-JIS (CP932) vs EUC-JP starting from the first non-ASCII byte
     const sjisText = decodeWithEncoding(bytes, 'shift-jis');
     const eucText = decodeWithEncoding(bytes, 'euc-jp');
 
-    const sjisScore = scoreDecodedText(sjisText) + scoreByteStructure(bytes, 'shift-jis');
-    const eucScore = scoreDecodedText(eucText) + scoreByteStructure(bytes, 'euc-jp');
+    const sjisScore = scoreDecodedText(sjisText) + scoreByteStructure(bytes, 'shift-jis', firstHighByte);
+    const eucScore = scoreDecodedText(eucText) + scoreByteStructure(bytes, 'euc-jp', firstHighByte);
 
     if (eucScore > sjisScore) {
       return {

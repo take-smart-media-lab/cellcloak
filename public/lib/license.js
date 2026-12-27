@@ -145,18 +145,39 @@
         if (saved.active && !hasConfiguredBenefits()) {
           return empty;
         }
+        const key = typeof saved.key === 'string' ? saved.key.trim() : '';
+        const activationId = typeof saved.activationId === 'string' ? saved.activationId.trim() : '';
         const checkedAt = typeof saved.checkedAt === 'number' && Number.isFinite(saved.checkedAt) ? saved.checkedAt : 0;
+        const now = Date.now();
         const maxGraceMs = config.MAX_OFFLINE_GRACE_MS || 30 * 24 * 60 * 60 * 1000;
-        const elapsed = Date.now() - checkedAt;
-        // Fail closed synchronously if offline grace expired
-        if (saved.active && !saved.demo && elapsed > maxGraceMs) {
-          return saveLicenseState(empty);
+        const maxFutureSkewMs = 24 * 60 * 60 * 1000;
+
+        if (saved.active && !saved.demo) {
+          // Empty key or non-positive checkedAt is never valid (prevents forged localStorage bypass)
+          if (!key || checkedAt <= 0) {
+            return saveLicenseState(empty);
+          }
+          // Future-dated timestamp (> +24h): deny Pro synchronously and force online revalidation
+          if (checkedAt > now + maxFutureSkewMs) {
+            return {
+              active: false,
+              demo: false,
+              key,
+              activationId,
+              checkedAt,
+              needsRevalidation: true,
+            };
+          }
+          // Fail closed synchronously if offline grace expired
+          if (now - checkedAt > maxGraceMs) {
+            return saveLicenseState(empty);
+          }
         }
         return {
           active: Boolean(saved.active),
           demo: Boolean(saved.demo),
-          key: typeof saved.key === 'string' ? saved.key : '',
-          activationId: typeof saved.activationId === 'string' ? saved.activationId : '',
+          key,
+          activationId,
           checkedAt,
         };
       } catch (_e) {
@@ -276,7 +297,7 @@
       const current = getLicenseState();
       let remoteDeactivated = true;
       const activationId = current.activationId || '';
-      if (current.active && !current.demo && current.key && activationId && config.ORGANIZATION_ID) {
+      if ((current.active || current.needsRevalidation) && !current.demo && current.key && activationId && config.ORGANIZATION_ID) {
         try {
           const { res } = await postProxy('deactivate', {
             key: current.key,
@@ -287,21 +308,27 @@
         } catch (_e) {
           remoteDeactivated = false;
         }
+        // Do NOT delete local activationId when remote deactivation fails, so the user can retry without losing a 3-device slot
+        if (!remoteDeactivated) {
+          return { ok: false, state: current, remoteDeactivated: false, error: 'NETWORK_ERROR' };
+        }
       }
       const empty = { active: false, key: '', activationId: '', checkedAt: 0 };
       saveLicenseState(empty);
-      return { state: empty, remoteDeactivated };
+      return { ok: true, state: empty, remoteDeactivated: true };
     }
 
     async function refreshLicenseIfStale() {
       const current = getLicenseState();
-      if (!current.active || current.demo || !current.key || !config.ORGANIZATION_ID) return current;
+      if ((!current.active && !current.needsRevalidation) || current.demo || !current.key || !config.ORGANIZATION_ID) {
+        return current;
+      }
 
       const revalidateMs = config.REVALIDATE_MS || 7 * 24 * 60 * 60 * 1000;
       const maxGraceMs = config.MAX_OFFLINE_GRACE_MS || 30 * 24 * 60 * 60 * 1000;
       const elapsed = Date.now() - (current.checkedAt || 0);
-      // Require elapsed >= 0 so a future-dated clock or tampered checkedAt always forces revalidation
-      if (elapsed >= 0 && elapsed < revalidateMs) return current;
+      // Require elapsed >= 0 and not flagged for forced revalidation
+      if (!current.needsRevalidation && elapsed >= 0 && elapsed < revalidateMs) return current;
 
       try {
         const payload = {
@@ -316,9 +343,15 @@
         if (res.ok) {
           const verdict = evaluateLicensePayload(json);
           if (verdict.ok) {
-            current.checkedAt = Date.now();
-            saveLicenseState(current);
-            return current;
+            const refreshed = {
+              active: true,
+              demo: false,
+              key: current.key,
+              activationId: current.activationId,
+              checkedAt: Date.now(),
+            };
+            saveLicenseState(refreshed);
+            return refreshed;
           }
           const revoked = { active: false, key: '', activationId: '', checkedAt: Date.now() };
           saveLicenseState(revoked);
@@ -334,7 +367,7 @@
         // Fall through to bounded offline grace window
       }
 
-      if (elapsed > maxGraceMs || elapsed < 0) {
+      if (current.needsRevalidation || elapsed > maxGraceMs || elapsed < 0) {
         const expiredGrace = { active: false, key: '', activationId: '', checkedAt: 0 };
         saveLicenseState(expiredGrace);
         return expiredGrace;

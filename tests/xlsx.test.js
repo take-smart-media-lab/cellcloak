@@ -196,8 +196,67 @@ describe('Zero-Dependency Native Excel (.xlsx) Writer & Reader', () => {
     assert.equal(parsed.sheets[0].grid[2][0], '2026-01-01'); // yyyy/mm/dd custom date parsed!
 
     // Verify formula guard in writer
-    const guardedBytes = XlsxWriter.buildTableXlsx([['Col'], ['=CMD|calc']], { formulaGuard: true });
+    const guardedBytes = XlsxWriter.buildTableXlsx([['Col'], ['=CMD|calc'], ['|pipe'], ['\u3000=SUM(A1)']], { formulaGuard: true });
     const guardedParsed = await XlsxReader.parseXlsx(guardedBytes);
     assert.equal(guardedParsed.sheets[0].grid[1][0], "'=CMD|calc");
+    assert.equal(guardedParsed.sheets[0].grid[2][0], "'|pipe");
+    assert.equal(guardedParsed.sheets[0].grid[3][0], "'\u3000=SUM(A1)");
+  });
+
+  it('handles Mac Excel date1904, uppercase ZIP entry names, multi-sheet tabSelected, and 32767-char truncation after formula guard', async () => {
+    const encoder = new TextEncoder();
+    // 1. Uppercase ZIP entry names + date1904="1"
+    const entries = [
+      {
+        name: 'XL/WORKBOOK.XML',
+        data: encoder.encode(
+          '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<workbookPr date1904="1"/><sheets><sheet name="MacSheet" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        ),
+      },
+      {
+        name: 'XL/_RELS/WORKBOOK.XML.RELS',
+        data: encoder.encode(
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/Sheet1.xml"/>' +
+          '</Relationships>'
+        ),
+      },
+      {
+        name: 'XL/STYLES.XML',
+        data: encoder.encode(
+          '<?xml version="1.0"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs></styleSheet>'
+        ),
+      },
+      {
+        name: 'XL/WORKSHEETS/SHEET1.XML',
+        data: encoder.encode(
+          '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+          '<row r="1"><c r="A1" s="1"><v>44561</v></c></row>' +
+          '</sheetData></worksheet>'
+        ),
+      },
+    ];
+    const macParsed = await XlsxReader.parseXlsx(XlsxWriter.buildZip(entries));
+    assert.equal(macParsed.sheets[0].grid[0][0], '2026-01-01');
+
+    // 2. Multi-sheet writer sets tabSelected="1" ONLY on the first sheet
+    const multiBytes = XlsxWriter.buildTableXlsx([
+      { name: 'First', grid: [['A'], ['1']] },
+      { name: 'Second', grid: [['B'], ['2']] },
+    ]);
+    const multiEntries = await XlsxReader.readZipEntries(multiBytes);
+    const s1Xml = new TextDecoder().decode(multiEntries.get('xl/worksheets/sheet1.xml').compressed);
+    const s2Xml = new TextDecoder().decode(multiEntries.get('xl/worksheets/sheet2.xml').compressed);
+    assert.ok(s1Xml.includes('tabSelected="1"'));
+    assert.equal(s2Xml.includes('tabSelected="1"'), false);
+
+    // 3. Formula guard applied BEFORE 32,767-char truncation so output stays <= 32,767 chars
+    const longFormula = '=' + 'A'.repeat(32766);
+    const longBytes = XlsxWriter.buildTableXlsx([['Col'], [longFormula]], { formulaGuard: true });
+    const longParsed = await XlsxReader.parseXlsx(longBytes);
+    assert.equal(longParsed.sheets[0].grid[1][0].length, 32767);
+    assert.ok(longParsed.sheets[0].grid[1][0].startsWith("'=AAA"));
   });
 });
