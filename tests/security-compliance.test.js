@@ -110,6 +110,8 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     const suiteHtml = fs.readFileSync(path.join(ROOT, 'public', 'suite.html'), 'utf8');
     const suiteI18n = require('../public/suite.js');
     assert.ok(suiteHtml.includes('<main id="main-content">'));
+    assert.ok(suiteHtml.includes('https://chromewebstore.google.com/detail/cnlnbhmpcfghhdedkeccnibonbicehne'));
+    assert.ok(suiteHtml.includes('https://chromewebstore.google.com/detail/mgdcdobidefoabakinpnknbeddonmelp'));
     assert.equal(suiteHtml.includes('セルクローク'), false);
     const suiteKeys = [...new Set([...suiteHtml.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];
     assert.ok(suiteKeys.length >= 25);
