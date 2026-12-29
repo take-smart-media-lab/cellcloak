@@ -335,7 +335,20 @@
   }
 
   /**
-   * Repairs macOS NFD decomposed dakuten/handakuten (e.g. カ + \u3099 -> ガ) and other NFD sequences.
+   * Normalizes ONLY base + combining-mark sequences (e.g. macOS NFD kana カ+\u3099 -> ガ,
+   * Latin combining diacritics e+\u0301 -> é) without touching standalone CJK compatibility
+   * ideographs (U+FA10..U+FA2D, U+F929, U+F9DC) or U+212B (Å) that exist in CP932.
+   */
+  function normalizeCombiningOnly(text) {
+    return String(text == null ? '' : text).replace(
+      /(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u3099\u309a\u0300-\u036f])[\u3099\u309a\u0300-\u036f]+/g,
+      (seq) => seq.normalize('NFC')
+    );
+  }
+
+  /**
+   * Repairs macOS NFD decomposed dakuten/handakuten (e.g. カ + \u3099 -> ガ) and combining diacritics
+   * while preserving standalone CP932 compatibility ideographs (神, 福, 塚, 凞, 蘒, Å, etc.).
    */
   function repairNfd(text) {
     if (!text || typeof text !== 'string') {
@@ -346,7 +359,7 @@
     if (!combiningMatches || combiningMatches.length === 0) {
       return { text, repairedCount: 0 };
     }
-    const normalized = text.normalize('NFC');
+    const normalized = normalizeCombiningOnly(text);
     const remaining = normalized.match(/[\u3099\u309a\u0300-\u036f]/g);
     const repairedCount = Math.max(0, combiningMatches.length - (remaining ? remaining.length : 0));
     return { text: normalized, repairedCount };
@@ -369,7 +382,8 @@
   function encodeCp932(text, fallbackByte) {
     const map = buildCp932Map();
     const fb = typeof fallbackByte === 'number' ? fallbackByte : 0x3f; // '?'
-    const str = String(text == null ? '' : text).normalize('NFC');
+    // Only compose NFD combining sequences so CP932 compatibility ideographs (神/福/凞/蘒/Å) are never altered or broken.
+    const str = normalizeCombiningOnly(text);
     const out = [];
     let unmappableCount = 0;
     const unmappableSet = new Set();

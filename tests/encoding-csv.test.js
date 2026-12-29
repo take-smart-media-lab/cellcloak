@@ -69,6 +69,50 @@ describe('Encoding Engine', () => {
     assert.equal(repaired.text, 'バックアップとガイド');
     assert.equal(repaired.repairedCount, 4);
   });
+
+  it('preserves all CP932 compatibility ideographs (神/福/塚/凞/蘒) and Å (U+212B) without silent NFC alteration or ? corruption', () => {
+    // Mixed input with BOTH macOS NFD dakuten AND CP932 CJK compatibility ideographs + Angstrom sign
+    const mixed = 'ハ\u3099ックアッフ\u309a,大\uFA10,\uFA19戸,\uFA1B田,\uFA15,\uFA20,\u212B';
+    const repaired = Encoding.repairNfd(mixed);
+    assert.equal(repaired.text, 'バックアップ,大\uFA10,\uFA19戸,\uFA1B田,\uFA15,\uFA20,\u212B');
+    assert.equal(repaired.repairedCount, 2);
+
+    const encMixed = Encoding.encodeCp932(mixed);
+    assert.equal(encMixed.unmappableCount, 0);
+    const decMixed = Encoding.decodeWithEncoding(encMixed.bytes, 'shift-jis');
+    assert.equal(decMixed, 'バックアップ,大\uFA10,\uFA19戸,\uFA1B田,\uFA15,\uFA20,\u212B');
+
+    // Exhaustive roundtrip check across EVERY valid 2-byte CP932 character
+    const dec = new TextDecoder('shift_jis', { fatal: true });
+    const seen = new Set();
+    let checked = 0;
+    for (let b1 = 0x81; b1 <= 0xfc; b1++) {
+      if (b1 >= 0xa0 && b1 <= 0xdf) continue;
+      for (let b2 = 0x40; b2 <= 0xfc; b2++) {
+        if (b2 === 0x7f) continue;
+        let ch;
+        try {
+          ch = dec.decode(new Uint8Array([b1, b2]));
+        } catch (_e) {
+          continue;
+        }
+        if (seen.has(ch)) continue;
+        seen.add(ch);
+        checked++;
+
+        // repairNfd with an adjacent NFD kana must NOT mutate ch
+        const nfdPair = Encoding.repairNfd(`カ\u3099${ch}`);
+        assert.equal(nfdPair.text, `ガ${ch}`, `repairNfd altered U+${ch.codePointAt(0).toString(16).toUpperCase()}`);
+
+        // encodeCp932 must encode ch with 0 unmappable and decode back to the EXACT same code point
+        const enc = Encoding.encodeCp932(ch);
+        assert.equal(enc.unmappableCount, 0, `encodeCp932 broke U+${ch.codePointAt(0).toString(16).toUpperCase()}`);
+        const roundtrip = dec.decode(enc.bytes);
+        assert.equal(roundtrip, ch, `CP932 roundtrip changed U+${ch.codePointAt(0).toString(16).toUpperCase()}`);
+      }
+    }
+    assert.ok(checked > 7000, `Expected >7000 unique CP932 chars verified, got ${checked}`);
+  });
 });
 
 describe('CSV Engine', () => {
