@@ -47,15 +47,24 @@ function parseOriginConfig(requestUrl, env) {
   } catch (_e) {
     selfOrigin = '';
   }
+  const canonicalRaw = env && typeof env.CANONICAL_ORIGIN === 'string' ? env.CANONICAL_ORIGIN.trim().replace(/\/+$/, '') : '';
+  const canonicalOrigin = /^https:\/\/[^/\s]+$/i.test(canonicalRaw) && !canonicalRaw.includes('REPLACE_WITH_') ? canonicalRaw : '';
+
   const extraAllowed = new Set();
   const extra = env && typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS : '';
   for (const raw of extra.split(',')) {
     const trimmed = raw.trim().replace(/\/+$/, '');
     if (trimmed) extraAllowed.add(trimmed);
   }
+  if (canonicalOrigin) extraAllowed.add(canonicalOrigin);
+
   const allAllowed = new Set(extraAllowed);
-  if (selfOrigin) allAllowed.add(selfOrigin);
-  return { selfOrigin, extraAllowed, allAllowed };
+  // When CANONICAL_ORIGIN is configured (custom domain live), block direct *.pages.dev API hits so WAF cannot be bypassed.
+  const isPagesDevHost = /\.pages\.dev$/i.test(selfOrigin);
+  if (selfOrigin && (!canonicalOrigin || !isPagesDevHost)) {
+    allAllowed.add(selfOrigin);
+  }
+  return { selfOrigin, canonicalOrigin, isPagesDevHost, extraAllowed, allAllowed };
 }
 
 function parseAllowedBenefits(env) {
@@ -69,6 +78,11 @@ function parseAllowedBenefits(env) {
 function extractBenefitId(json) {
   if (!json || typeof json !== 'object') return '';
   return json.benefit_id || (json.license_key && json.license_key.benefit_id) || '';
+}
+
+function extractExpiresAt(json) {
+  if (!json || typeof json !== 'object') return null;
+  return json.expires_at || (json.license_key && json.license_key.expires_at) || null;
 }
 
 function extractStatus(json) {
@@ -152,8 +166,11 @@ export async function handleLicenseRequest(context, fetchImpl) {
     return jsonResponse({ error: 'NOT_FOUND' }, 404, '');
   }
 
-  // Strict Origin & Sec-Fetch-Site validation
-  const { extraAllowed, allAllowed } = parseOriginConfig(request.url, env);
+  // Strict Origin, canonical host (WAF-bypass lock), & Sec-Fetch-Site validation
+  const { canonicalOrigin, isPagesDevHost, extraAllowed, allAllowed } = parseOriginConfig(request.url, env);
+  if (canonicalOrigin && isPagesDevHost) {
+    return jsonResponse({ error: 'ORIGIN_NOT_ALLOWED' }, 403, '');
+  }
   const origin = (request.headers.get('Origin') || '').trim().replace(/\/+$/, '');
   const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').trim().toLowerCase();
 
@@ -259,6 +276,10 @@ export async function handleLicenseRequest(context, fetchImpl) {
 
       if (extractStatus(preJson) !== 'granted') {
         return jsonResponse({ error: 'INVALID_KEY' }, 403, origin);
+      }
+      const preExpiresAt = extractExpiresAt(preJson);
+      if (preExpiresAt && Number.isFinite(Date.parse(preExpiresAt)) && Date.parse(preExpiresAt) <= Date.now()) {
+        return jsonResponse({ error: 'EXPIRED' }, 403, origin);
       }
       const preBid = extractBenefitId(preJson);
       if (!preBid || !allowedBenefits.includes(preBid)) {

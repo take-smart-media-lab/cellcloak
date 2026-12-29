@@ -16,13 +16,13 @@
   - Click-to-capture step guides & native `.xlsx` test evidence with built-in PII auto-blur and zero cloud uploads.
 
 ## Hub, Guides & Policies
-- Studio Hub: https://cellcloak.pages.dev/suite.html
-- Shift-JIS / UTF-8 Mojibake Repair Guide: https://cellcloak.pages.dev/guides/shift-jis-mojibake.html
-- Excel Leading-Zero Protection Guide: https://cellcloak.pages.dev/guides/leading-zero-excel.html
-- macOS NFD Dakuten Repair Guide: https://cellcloak.pages.dev/guides/mac-dakuten-nfd.html
-- ChatGPT / Claude CSV Masking & Reversible Restore Guide: https://cellcloak.pages.dev/guides/chatgpt-csv-masking.html
-- Privacy Policy: https://cellcloak.pages.dev/legal/privacy.html
-- Terms of Service: https://cellcloak.pages.dev/legal/terms.html
-- Japan Specified Commercial Transactions Act Disclosure: https://cellcloak.pages.dev/legal/tokushoho.html
+- Studio Hub: https://cellcloak.pages.dev/suite
+- Shift-JIS / UTF-8 Mojibake Repair Guide: https://cellcloak.pages.dev/guides/shift-jis-mojibake
+- Excel Leading-Zero Protection Guide: https://cellcloak.pages.dev/guides/leading-zero-excel
+- macOS NFD Dakuten Repair Guide: https://cellcloak.pages.dev/guides/mac-dakuten-nfd
+- ChatGPT / Claude CSV Masking & Reversible Restore Guide: https://cellcloak.pages.dev/guides/chatgpt-csv-masking
+- Privacy Policy: https://cellcloak.pages.dev/legal/privacy
+- Terms of Service: https://cellcloak.pages.dev/legal/terms
+- Japan Specified Commercial Transactions Act Disclosure: https://cellcloak.pages.dev/legal/tokushoho
 - X / Updates: https://x.com/Takeappproject
 - Support: take.app.support@gmail.com

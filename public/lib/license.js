@@ -202,12 +202,15 @@
           organization_id: config.ORGANIZATION_ID,
         });
 
+        if (pre.json && pre.json.error === 'NOT_CONFIGURED') {
+          return { ok: false, error: 'NOT_CONFIGURED' };
+        }
         if (pre.res.status >= 500 || pre.res.status === 429) {
           return { ok: false, error: 'NETWORK_ERROR' };
         }
         if (!pre.res.ok) {
           const errCode = pre.json && pre.json.error;
-          if (errCode === 'WRONG_PRODUCT' || errCode === 'NOT_CONFIGURED') {
+          if (errCode === 'WRONG_PRODUCT' || errCode === 'NOT_CONFIGURED' || errCode === 'EXPIRED') {
             return { ok: false, error: errCode };
           }
           return { ok: false, error: 'INVALID_KEY' };
@@ -240,6 +243,9 @@
           label: 'CellCloak Web Browser',
         });
 
+        if (act.json && act.json.error === 'NOT_CONFIGURED') {
+          return { ok: false, error: 'NOT_CONFIGURED' };
+        }
         if (act.res.status >= 500 || act.res.status === 429) {
           return { ok: false, error: 'NETWORK_ERROR' };
         }
@@ -283,8 +289,8 @@
           return { ok: true, state };
         }
 
-        if (act.json && act.json.error === 'WRONG_PRODUCT') {
-          return { ok: false, error: 'WRONG_PRODUCT' };
+        if (act.json && (act.json.error === 'WRONG_PRODUCT' || act.json.error === 'EXPIRED')) {
+          return { ok: false, error: act.json.error };
         }
 
         return { ok: false, error: 'INVALID_KEY' };
@@ -358,7 +364,12 @@
           return revoked;
         }
 
-        if (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 422) {
+        const isHardRevocation =
+          res.status === 400 ||
+          res.status === 404 ||
+          res.status === 422 ||
+          (res.status === 403 && json && (json.error === 'WRONG_PRODUCT' || json.error === 'EXPIRED'));
+        if (isHardRevocation) {
           const revoked = { active: false, key: '', activationId: '', checkedAt: Date.now() };
           saveLicenseState(revoked);
           return revoked;

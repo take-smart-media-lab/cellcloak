@@ -478,11 +478,17 @@
 
   function detectLocale() {
     try {
+      if (typeof location !== 'undefined' && location.search) {
+        const param = new URLSearchParams(location.search).get('lang');
+        if (param === 'ja' || param === 'en') return param;
+      }
+    } catch (_e) {}
+    try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('cellcloak_locale') : null;
       if (saved === 'ja' || saved === 'en') return saved;
     } catch (_e) {}
-    const navLang = typeof navigator !== 'undefined' && navigator.language ? navigator.language.toLowerCase() : 'ja';
-    return navLang.startsWith('ja') ? 'ja' : 'en';
+    // Default to 'ja' matching static HTML lang="ja" so US-locale crawlers (Googlebot) preserve Japanese SEO content.
+    return 'ja';
   }
 
   function t(locale, key, params) {

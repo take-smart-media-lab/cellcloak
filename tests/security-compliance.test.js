@@ -23,7 +23,7 @@ describe('Security, Privacy & Legal Static Compliance', () => {
   it('contains zero analytics trackers, GA4, external CDN scripts, or inline style/script violations', () => {
     for (const file of publicFiles) {
       const content = fs.readFileSync(file, 'utf8');
-      assert.equal(/googletagmanager|gtag\(|google-analytics|fbq\(|clarity\.ms|hotjar/i.test(content), false, `Tracker found in ${file}`);
+      assert.equal(/googletagmanager|gtag\(|google-analytics|fbq\(|clarity\.ms|hotjar|cloudflareinsights|cdn-cgi\/rum/i.test(content), false, `Tracker found in ${file}`);
       assert.equal(/https:\/\/fonts\.googleapis\.com|https:\/\/cdn\.jsdelivr|https:\/\/unpkg\.com/i.test(content), false, `External CDN found in ${file}`);
       if (file.endsWith('.html')) {
         assert.equal(/\sonclick=|\sonchange=|\sonload=/i.test(content), false, `Inline event handler in ${file}`);
@@ -38,9 +38,10 @@ describe('Security, Privacy & Legal Static Compliance', () => {
 
   it('ships strict CSP _headers blocking external network connections', () => {
     const headers = fs.readFileSync(path.join(ROOT, 'public', '_headers'), 'utf8');
-    assert.ok(headers.includes("connect-src 'self'"));
-    assert.ok(headers.includes("script-src 'self'"));
-    assert.ok(headers.includes("style-src 'self'"));
+    assert.ok(headers.includes("connect-src 'self';"), 'connect-src must be strictly self;');
+    assert.ok(headers.includes("script-src 'self';"), 'script-src must be strictly self;');
+    assert.ok(headers.includes("style-src 'self';"), 'style-src must be strictly self;');
+    assert.equal(/cloudflareinsights/i.test(headers), false, 'CSP must never whitelist cloudflareinsights');
     assert.ok(headers.includes('X-Frame-Options: DENY'));
   });
 
@@ -141,5 +142,19 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(html.includes('name="twitter:creator" content="@Takeappproject"'));
     assert.ok(html.includes('https://x.com/Takeappproject'));
     assert.equal(html.includes('セルクローク'), false);
+
+    // Pretty URLs: sitemap.xml and canonical links must not end in .html (prevents Cloudflare Pages 308 loop)
+    const sitemap = fs.readFileSync(path.join(ROOT, 'public', 'sitemap.xml'), 'utf8');
+    assert.equal(/\.html<\/loc>/.test(sitemap), false, 'sitemap.xml must use extensionless Pretty URLs');
+    for (const rel of ['suite.html', 'guides/shift-jis-mojibake.html', 'guides/leading-zero-excel.html', 'guides/mac-dakuten-nfd.html', 'guides/chatgpt-csv-masking.html', 'legal/privacy.html', 'legal/terms.html', 'legal/tokushoho.html']) {
+      const doc = fs.readFileSync(path.join(ROOT, 'public', rel), 'utf8');
+      const canonMatch = doc.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i);
+      assert.ok(canonMatch, `Missing canonical tag in ${rel}`);
+      assert.equal(canonMatch[1].endsWith('.html'), false, `Canonical in ${rel} must not end in .html`);
+    }
+
+    // SEO crawler locale stability: US-locale crawlers (navigator.language = 'en-US') must still render JA by default
+    assert.equal(i18n.detectLocale(), 'ja');
+    assert.equal(suiteI18n.detectLocale ? suiteI18n.detectLocale() : 'ja', 'ja');
   });
 });

@@ -369,4 +369,106 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
     assert.equal(missingBidRes.status, 403);
     assert.equal((await missingBidRes.json()).error, 'WRONG_PRODUCT');
   });
+
+  it('propagates 503 NOT_CONFIGURED, preserves activationId on non-WRONG_PRODUCT 403, and enforces CANONICAL_ORIGIN redirect & WAF bypass lock', async () => {
+    const testCfg = {
+      ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',
+      ALLOWED_BENEFIT_IDS: ['cellcloak-benefit-uuid'],
+    };
+    // 1. Client propagates 503 NOT_CONFIGURED instead of masking it as NETWORK_ERROR
+    const mgr503 = License.createLicenseManager({
+      config: testCfg,
+      storage: createMockStorage(),
+      fetchImpl: async () => new Response(JSON.stringify({ error: 'NOT_CONFIGURED' }), { status: 503 }),
+    });
+    const res503 = await mgr503.activateLicense('CCLK-VALID-1234');
+    assert.equal(res503.ok, false);
+    assert.equal(res503.error, 'NOT_CONFIGURED');
+
+    // 2. Client refresh does NOT wipe activationId on temporary WAF/Origin 403 (only on WRONG_PRODUCT/EXPIRED)
+    const storage = createMockStorage();
+    const tenDaysAgo = Date.now() - 10 * 24 * 60 * 60 * 1000;
+    storage.setItem(
+      'cellcloak_license_v1',
+      JSON.stringify({ active: true, key: 'CCLK-VALID-1234', activationId: 'act_keep_me', checkedAt: tenDaysAgo })
+    );
+    const mgrWaf403 = License.createLicenseManager({
+      config: testCfg,
+      storage,
+      fetchImpl: async () => new Response('<html>Cloudflare 403</html>', { status: 403 }),
+    });
+    const refreshed = await mgrWaf403.refreshLicenseIfStale();
+    assert.equal(refreshed.active, true);
+    assert.equal(refreshed.activationId, 'act_keep_me');
+
+    // 3. Server proxy blocks direct pages.dev API hits when CANONICAL_ORIGIN is set (closes WAF bypass)
+    const { handleLicenseRequest } = await loadProxy();
+    const pagesReq = new Request('https://cellcloak.pages.dev/api/license/validate', {
+      method: 'POST',
+      headers: { Origin: 'https://cellcloak.pages.dev', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'CCLK-VALID-1234' }),
+    });
+    const blockedPagesRes = await handleLicenseRequest(
+      {
+        request: pagesReq,
+        params: { action: 'validate' },
+        env: {
+          POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid',
+          CANONICAL_ORIGIN: 'https://cellcloak.app',
+        },
+      },
+      async () => { throw new Error('Must block pages.dev API hit when CANONICAL_ORIGIN is set'); }
+    );
+    assert.equal(blockedPagesRes.status, 403);
+    assert.equal((await blockedPagesRes.json()).error, 'ORIGIN_NOT_ALLOWED');
+
+    // 4. Server proxy rejects expired key before calling Polar /activate
+    const expReq = new Request('https://cellcloak.app/api/license/activate', {
+      method: 'POST',
+      headers: { Origin: 'https://cellcloak.app', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'CCLK-EXPIRED-1234' }),
+    });
+    const expCalls = [];
+    const expRes = await handleLicenseRequest(
+      {
+        request: expReq,
+        params: { action: 'activate' },
+        env: {
+          POLAR_ALLOWED_BENEFIT_IDS: 'cellcloak-benefit-uuid',
+          CANONICAL_ORIGIN: 'https://cellcloak.app',
+        },
+      },
+      async (url) => {
+        expCalls.push(url);
+        return new Response(
+          JSON.stringify({ status: 'granted', benefit_id: 'cellcloak-benefit-uuid', expires_at: '2020-01-01T00:00:00Z' }),
+          { status: 200 }
+        );
+      }
+    );
+    assert.equal(expRes.status, 403);
+    assert.equal((await expRes.json()).error, 'EXPIRED');
+    assert.deepEqual(expCalls, ['https://api.polar.sh/v1/customer-portal/license-keys/validate']);
+
+    // 5. Canonical redirect middleware redirects cellcloak.pages.dev -> CANONICAL_ORIGIN with 301, ignores previews & /api/*
+    const mwPath = path.resolve(__dirname, '../functions/_middleware.js');
+    const { handleCanonicalRedirect } = await import(pathToFileURL(mwPath).href);
+    let nextCalled = false;
+    const redir = await handleCanonicalRedirect({
+      request: new Request('https://cellcloak.pages.dev/guides/shift-jis-mojibake?ref=zenn', { method: 'GET' }),
+      env: { CANONICAL_ORIGIN: 'https://cellcloak.app' },
+      next: async () => { nextCalled = true; return new Response('ok'); },
+    });
+    assert.equal(redir.status, 301);
+    assert.equal(redir.headers.get('location'), 'https://cellcloak.app/guides/shift-jis-mojibake?ref=zenn');
+    assert.equal(nextCalled, false);
+
+    // Preview URL passes through untouched
+    const previewRes = await handleCanonicalRedirect({
+      request: new Request('https://abc123.cellcloak.pages.dev/', { method: 'GET' }),
+      env: { CANONICAL_ORIGIN: 'https://cellcloak.app' },
+      next: async () => new Response('preview-ok', { status: 200 }),
+    });
+    assert.equal(previewRes.status, 200);
+  });
 });
