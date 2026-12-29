@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CellCloak — 100%ブラウザ完結 CSV/Excel文字化け修復・名寄せ・生成AI向け可逆ダミー置換</title>
   <meta name="description" content="100%ブラウザ完結・サーバー送信ゼロ。経理・実務CSV/ExcelのShift-JIS/Mac濁点修復、あいまい名寄せ、先頭ゼロ保持.xlsx＆CP932出力、生成AI向け一貫ダミー置換＆ワンクリック可逆復元ツール CellCloak。">
-  <link rel="canonical" href="https://cellcloak.pages.dev/">
+  <link rel="canonical" href="https://cellcloak.takeappproject.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CellCloak">
   <meta property="og:title" content="CellCloak — 壊れたCSVを直し、機密を隠してAIへ。回答は1クリックで元通り。">
   <meta property="og:description" content="100%ブラウザ完結・ファイル送信ゼロ。Shift-JIS/Mac濁点修復、先頭ゼロ保持.xlsx出力、あいまい名寄せ、生成AI向けダミー置換＆ワンクリック可逆復元ツール。Free版ログイン不要。">
-  <meta property="og:url" content="https://cellcloak.pages.dev/">
-  <meta property="og:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta property="og:url" content="https://cellcloak.takeappproject.com/">
+  <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1344">
   <meta property="og:image:height" content="756">
@@ -22,7 +22,7 @@
   <meta name="twitter:creator" content="@Takeappproject">
   <meta name="twitter:title" content="CellCloak — CSV/Excel文字化け修復・先頭ゼロ死守＆生成AI向け可逆ダミー置換">
   <meta name="twitter:description" content="ファイル送信ゼロ・外部Cookieゼロ。Shift-JIS/Mac濁点修復、名寄せ、先頭ゼロ保持.xlsx、AI回答の1クリック可逆復元をブラウザだけで完結。">
-  <meta name="twitter:image" content="https://cellcloak.pages.dev/assets/og-card.jpg">
+  <meta name="twitter:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="application/ld+json">
@@ -32,7 +32,7 @@
       {
         "@type": "WebApplication",
         "name": "CellCloak",
-        "url": "https://cellcloak.pages.dev/",
+        "url": "https://cellcloak.takeappproject.com/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Any",
         "inLanguage": ["ja", "en"],
@@ -45,7 +45,7 @@
         "publisher": {
           "@type": "Organization",
           "name": "Take",
-          "url": "https://cellcloak.pages.dev/suite",
+          "url": "https://takeappproject.com/",
           "sameAs": ["https://x.com/Takeappproject", "https://zenn.dev/takeappproject"]
         }
       }
@@ -460,7 +460,7 @@
             <button id="exportZipBtn" type="button" class="btn btn-pro btn-sm" disabled><span data-i18n="btnExportZip">一括ZIP出力</span> <span class="pro-tag">PRO</span></button>
             <button id="downloadVaultBtn" type="button" class="btn btn-pro btn-sm hidden" disabled><span data-i18n="btnDownloadVault">ローカル対応表 JSON保存</span> <span class="pro-tag">PRO</span></button>
             <button id="goRestoreBtn" type="button" class="btn btn-sm hidden" data-i18n="btnGoRestore">AI回答を実データに復元 →</button>
-            <a id="shareXLink" href="https://x.com/intent/tweet?text=CSV%E3%83%BBExcel%E3%81%AE%E6%96%87%E5%AD%97%E5%8C%96%E3%81%91%E4%BF%AE%E5%BE%A9%E3%83%BB%E5%85%88%E9%A0%AD%E3%82%BC%E3%83%AD%E4%BF%9D%E6%8C%81%E3%83%BB%E7%94%9F%E6%88%90AI%E5%90%91%E3%81%91%E5%8F%AF%E9%80%86%E3%83%80%E3%83%9F%E3%83%BC%E7%BD%AE%E6%8F%9B%E3%81%8C100%25%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E5%AE%8C%E7%B5%90%EF%BC%88%E9%80%81%E4%BF%A1%E3%82%BC%E3%83%AD%EF%BC%89%E3%81%A7%E3%81%A7%E3%81%8D%E3%82%8B%20CellCloak%20by%20%40Takeappproject&amp;url=https%3A%2F%2Fcellcloak.pages.dev%2F" target="_blank" rel="noopener noreferrer" class="btn btn-sm" data-i18n="btnShareX">Xでシェア</a>
+            <a id="shareXLink" href="https://x.com/intent/tweet?text=CSV%E3%83%BBExcel%E3%81%AE%E6%96%87%E5%AD%97%E5%8C%96%E3%81%91%E4%BF%AE%E5%BE%A9%E3%83%BB%E5%85%88%E9%A0%AD%E3%82%BC%E3%83%AD%E4%BF%9D%E6%8C%81%E3%83%BB%E7%94%9F%E6%88%90AI%E5%90%91%E3%81%91%E5%8F%AF%E9%80%86%E3%83%80%E3%83%9F%E3%83%BC%E7%BD%AE%E6%8F%9B%E3%81%8C100%25%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E5%AE%8C%E7%B5%90%EF%BC%88%E9%80%81%E4%BF%A1%E3%82%BC%E3%83%AD%EF%BC%89%E3%81%A7%E3%81%A7%E3%81%8D%E3%82%8B%20CellCloak%20by%20%40Takeappproject&amp;url=https%3A%2F%2Fcellcloak.takeappproject.com%2F" target="_blank" rel="noopener noreferrer" class="btn btn-sm" data-i18n="btnShareX">Xでシェア</a>
           </div>
         </section>
       </div>
@@ -615,9 +615,9 @@
     <div class="footer-inner">
       <div>&copy; 2026 Take &mdash; CellCloak</div>
       <div class="footer-links">
-        <a href="./suite.html" data-i18n="footerSuite">Takeのツール一覧</a>
-        <a href="https://take-smart-media-lab.github.io/redactab/" target="_blank" rel="noopener noreferrer">RedacTab</a>
-        <a href="https://take-smart-media-lab.github.io/guideclean/" target="_blank" rel="noopener noreferrer">GuideClean</a>
+        <a href="https://takeappproject.com/" data-i18n="footerSuite">Takeのツール一覧</a>
+        <a href="https://redactab.takeappproject.com/" target="_blank" rel="noopener noreferrer">RedacTab</a>
+        <a href="https://guideclean.takeappproject.com/" target="_blank" rel="noopener noreferrer">GuideClean</a>
         <a href="./legal/privacy.html" data-i18n="footerPrivacy">プライバシーポリシー</a>
         <a href="./legal/terms.html" data-i18n="footerTerms">利用規約</a>
         <a href="./legal/tokushoho.html" data-i18n="footerTokushoho">特定商取引法に基づく表記</a>

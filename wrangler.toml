@@ -3,12 +3,9 @@ compatibility_date = "2026-01-01"
 pages_build_output_dir = "public"
 
 # Single Source of Truth for Cloudflare Pages plain-text vars.
-# Once your custom domain is live, run `node scripts/switch-domain.mjs https://<your-domain>`
-# which updates public/, sister LPs, and uncomments CANONICAL_ORIGIN below.
 [vars]
 POLAR_ORGANIZATION_ID = "fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a"
 POLAR_ALLOWED_BENEFIT_IDS = "dd2e9603-904d-4f94-883a-4b09a3b7dc53"
-# Uncomment after custom domain SSL is Active to enable 301 pages.dev -> custom domain
-# and block direct pages.dev API hits (preventing WAF Rate Limit bypass):
-# CANONICAL_ORIGIN = "https://cellcloak.app"
-# ALLOWED_ORIGINS = "https://cellcloak.app"
+CANONICAL_ORIGIN = "https://cellcloak.takeappproject.com"
+STUDIO_HUB_ORIGIN = "https://takeappproject.com"
+ALLOWED_ORIGINS = "https://cellcloak.takeappproject.com"

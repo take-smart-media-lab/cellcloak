@@ -470,5 +470,34 @@ describe('Cloudflare Pages Same-Origin License Proxy (/api/license/[action].js)'
       next: async () => new Response('preview-ok', { status: 200 }),
     });
     assert.equal(previewRes.status, 200);
+
+    // Studio Hub routing: takeappproject.com/ serves suite.html with strict CSP; /suite redirects to hub root
+    const hubRes = await handleCanonicalRedirect({
+      request: new Request('https://takeappproject.com/', { method: 'GET' }),
+      env: {
+        CANONICAL_ORIGIN: 'https://cellcloak.takeappproject.com',
+        STUDIO_HUB_ORIGIN: 'https://takeappproject.com',
+        ASSETS: {
+          fetch: async (r) => {
+            assert.equal(new URL(r.url).pathname, '/suite.html');
+            return new Response('<html>suite</html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+          },
+        },
+      },
+      next: async () => { throw new Error('Should serve suite.html via ASSETS.fetch'); },
+    });
+    assert.equal(hubRes.status, 200);
+    assert.ok((hubRes.headers.get('Content-Security-Policy') || '').includes("connect-src 'self';"));
+
+    const suiteToHub = await handleCanonicalRedirect({
+      request: new Request('https://cellcloak.takeappproject.com/suite', { method: 'GET' }),
+      env: {
+        CANONICAL_ORIGIN: 'https://cellcloak.takeappproject.com',
+        STUDIO_HUB_ORIGIN: 'https://takeappproject.com',
+      },
+      next: async () => new Response('wrong', { status: 200 }),
+    });
+    assert.equal(suiteToHub.status, 301);
+    assert.equal(suiteToHub.headers.get('location'), 'https://takeappproject.com/');
   });
 });

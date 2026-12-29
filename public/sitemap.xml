@@ -1,55 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://cellcloak.pages.dev/</loc>
+    <loc>https://cellcloak.takeappproject.com/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/suite</loc>
+    <loc>https://cellcloak.takeappproject.com/guides/shift-jis-mojibake</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/guides/shift-jis-mojibake</loc>
+    <loc>https://cellcloak.takeappproject.com/guides/leading-zero-excel</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/guides/leading-zero-excel</loc>
+    <loc>https://cellcloak.takeappproject.com/guides/mac-dakuten-nfd</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/guides/mac-dakuten-nfd</loc>
+    <loc>https://cellcloak.takeappproject.com/guides/chatgpt-csv-masking</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/guides/chatgpt-csv-masking</loc>
-    <lastmod>2026-12-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cellcloak.pages.dev/legal/privacy</loc>
+    <loc>https://cellcloak.takeappproject.com/legal/privacy</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/legal/terms</loc>
+    <loc>https://cellcloak.takeappproject.com/legal/terms</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://cellcloak.pages.dev/legal/tokushoho</loc>
+    <loc>https://cellcloak.takeappproject.com/legal/tokushoho</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>

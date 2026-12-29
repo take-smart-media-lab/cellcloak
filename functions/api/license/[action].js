@@ -167,8 +167,8 @@ export async function handleLicenseRequest(context, fetchImpl) {
   }
 
   // Strict Origin, canonical host (WAF-bypass lock), & Sec-Fetch-Site validation
-  const { canonicalOrigin, isPagesDevHost, extraAllowed, allAllowed } = parseOriginConfig(request.url, env);
-  if (canonicalOrigin && isPagesDevHost) {
+  const { selfOrigin, canonicalOrigin, extraAllowed, allAllowed } = parseOriginConfig(request.url, env);
+  if (canonicalOrigin && selfOrigin && selfOrigin !== canonicalOrigin) {
     return jsonResponse({ error: 'ORIGIN_NOT_ALLOWED' }, 403, '');
   }
   const origin = (request.headers.get('Origin') || '').trim().replace(/\/+$/, '');

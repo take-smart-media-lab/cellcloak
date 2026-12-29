@@ -17,7 +17,7 @@
   const CONFIG = {
     APP_NAME: 'CellCloak',
     VENDOR_NAME: 'Take',
-    SITE_ORIGIN: 'https://cellcloak.pages.dev',
+    SITE_ORIGIN: 'https://cellcloak.takeappproject.com',
     SUPPORT_EMAIL: 'take.app.support@gmail.com',
     API_BASE: '/api/license',
     ORGANIZATION_ID: 'fc5a4ef2-5b61-4fc8-bb34-9f2eedcd2a0a',

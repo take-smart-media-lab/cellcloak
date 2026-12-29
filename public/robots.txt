@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://cellcloak.pages.dev/sitemap.xml
+Sitemap: https://cellcloak.takeappproject.com/sitemap.xml

@@ -29,7 +29,7 @@ async function run() {
   console.log(`\n=== CellCloak Live Verification: ${baseUrl} ===\n`);
 
   // 1. Pages & Security Headers
-  const pages = ['/', '/suite', '/guides/shift-jis-mojibake', '/legal/privacy', '/sitemap.xml', '/robots.txt', '/llms.txt'];
+  const pages = ['/', '/guides/shift-jis-mojibake', '/legal/privacy', '/sitemap.xml', '/robots.txt', '/llms.txt'];
   for (const p of pages) {
     const res = await fetch(`${baseUrl}${p}`, { redirect: 'follow' });
     if (res.status === 200) pass(`GET ${p} -> 200 OK`);
@@ -91,12 +91,28 @@ async function run() {
 
   // 3. Optional pages.dev -> Custom Domain 301 & API WAF-bypass block check
   if (checkRedirect && !baseUrl.includes('cellcloak.pages.dev')) {
-    const redirRes = await fetch('https://cellcloak.pages.dev/suite', { redirect: 'manual' });
+    const redirRes = await fetch('https://cellcloak.pages.dev/guides/shift-jis-mojibake', { redirect: 'manual' });
     const loc = redirRes.headers.get('location') || '';
-    if (redirRes.status === 301 && loc === `${baseUrl}/suite`) {
-      pass(`cellcloak.pages.dev/suite -> 301 -> ${loc}`);
+    if (redirRes.status === 301 && loc === `${baseUrl}/guides/shift-jis-mojibake`) {
+      pass(`cellcloak.pages.dev/guides/shift-jis-mojibake -> 301 -> ${loc}`);
     } else {
-      fail(`Expected 301 to ${baseUrl}/suite, got ${redirRes.status} -> ${loc}`);
+      fail(`Expected 301 to ${baseUrl}/guides/shift-jis-mojibake, got ${redirRes.status} -> ${loc}`);
+    }
+
+    const suiteRedir = await fetch('https://cellcloak.pages.dev/suite', { redirect: 'manual' });
+    const suiteLoc = suiteRedir.headers.get('location') || '';
+    if (suiteRedir.status === 301 && suiteLoc === 'https://takeappproject.com/') {
+      pass(`cellcloak.pages.dev/suite -> 301 -> ${suiteLoc}`);
+    } else {
+      fail(`Expected 301 to https://takeappproject.com/, got ${suiteRedir.status} -> ${suiteLoc}`);
+    }
+
+    const hubRes = await fetch('https://takeappproject.com/', { redirect: 'manual' });
+    const hubCsp = hubRes.headers.get('content-security-policy') || '';
+    if (hubRes.status === 200 && hubCsp.includes("connect-src 'self';")) {
+      pass('Studio Hub https://takeappproject.com/ -> 200 OK with strict CSP');
+    } else {
+      fail(`Studio Hub expected 200 + strict CSP, got ${hubRes.status} (${hubCsp})`);
     }
 
     const pagesApiRes = await fetch('https://cellcloak.pages.dev/api/license/validate', {

@@ -156,5 +156,13 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     // SEO crawler locale stability: US-locale crawlers (navigator.language = 'en-US') must still render JA by default
     assert.equal(i18n.detectLocale(), 'ja');
     assert.equal(suiteI18n.detectLocale ? suiteI18n.detectLocale() : 'ja', 'ja');
+
+    // Custom domain cutover guard: zero legacy pages.dev or github.io links in public/
+    for (const file of publicFiles) {
+      if (!/\.(html|js|xml|txt)$/.test(file)) continue;
+      const body = fs.readFileSync(file, 'utf8');
+      assert.equal(/cellcloak\.pages\.dev/i.test(body), false, `Legacy cellcloak.pages.dev left in ${file}`);
+      assert.equal(/take-smart-media-lab\.github\.io/i.test(body), false, `Legacy github.io URL left in ${file}`);
+    }
   });
 });

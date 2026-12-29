@@ -253,7 +253,7 @@
       const shareText = state.locale === 'en'
         ? 'Repair Shift-JIS/macOS CSVs, lock leading zeros, and cloak/restore spreadsheets for ChatGPT & Claude 100% locally in your browser — CellCloak by @Takeappproject'
         : 'CSV・Excelの文字化け修復・先頭ゼロ保持・生成AI向け可逆ダミー置換が100%ブラウザ完結（送信ゼロ）でできる CellCloak by @Takeappproject';
-      const siteUrl = `${(CONFIG.SITE_ORIGIN || 'https://cellcloak.pages.dev').replace(/\/+$/, '')}/`;
+      const siteUrl = `${(CONFIG.SITE_ORIGIN || 'https://cellcloak.takeappproject.com').replace(/\/+$/, '')}/`;
       shareLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(siteUrl)}`;
     }
 
