@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱・全角半角ゆれ統一）— CellCloak</title>
-  <meta name="description" content="「株式会社山田商事」「(株)山田商事」「㈱ヤマダ商事」や全角・半角スペース・ハイフン違いで別レコード扱いになる顧客名簿・取引先CSVを、外部サーバー送信ゼロのままブラウザ内だけであいまい名寄せ・重複統合する方法を解説します。">
+  <meta name="description" content="「株式会社山田商事」「(株)山田商事」「㈱ 山田商事」や全角・半角スペース・ハイフン違いで別レコード扱いになる顧客名簿・取引先CSVを、外部サーバー送信ゼロのままブラウザ内だけであいまい名寄せ・重複統合する方法を解説します。">
   <link rel="canonical" href="https://cellcloak.takeappproject.com/guides/csv-nayose-dedup">
   <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="CellCloak">
   <meta property="og:title" content="CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱統一）— CellCloak">
   <meta property="og:description" content="顧客リストを外部へアップロードせず、ブラウザ内で法人格ゆれ・全角半角・空白違いを自動名寄せ＆空欄補完統合。">
   <meta property="og:url" content="https://cellcloak.takeappproject.com/guides/csv-nayose-dedup">
   <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1344">
+  <meta property="og:image:height" content="756">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Takeappproject">
   <meta name="twitter:creator" content="@Takeappproject">
   <meta name="twitter:title" content="CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱統一）— CellCloak">
   <meta name="twitter:description" content="顧客リストを外部へアップロードせず、ブラウザ内で法人格ゆれ・全角半角・空白違いを自動名寄せ＆空欄補完統合。">
@@ -87,7 +92,7 @@
 
       <h2>CellCloak の「送信ゼロ・あいまい名寄せ」でできること</h2>
       <ol>
-        <li><strong>日本実務の表記ゆれを自動正規化して一致判定</strong>：法人格（株式会社・合同会社・一般社団法人・医療法人等）・全角半角・空白・カナ長音記号を内部キーで正規化し、表記違いの同一顧客を確実に検出します。</li>
+        <li><strong>日本実務の表記ゆれを自動正規化して一致判定</strong>：法人格（株式会社・合同会社・一般社団法人・医療法人等）・全角半角・空白・カナ長音記号を内部キーで正規化し、表記違いの同一顧客を自動検出します（※実ファイルへの適用は Pro 機能：月額 $7 / 買い切り $39。無料版でも内蔵サンプル名簿でそのまま動作を体験できます）。</li>
         <li><strong>3つの統合モード</strong>：
           <ul>
             <li><strong>空欄補完して統合（おすすめ）</strong>：残す行の空欄セルに、重複行の電話番号や住所を自動で補完してから統合</li>
@@ -95,7 +100,7 @@
             <li><strong>削除せず重複フラグ列を追加</strong>：目視確認用チェックリストとして出力</li>
           </ul>
         </li>
-        <li><strong>完全ブラウザ完結（CSP <code>connect-src 'self'</code>）</strong>：機密性の高い顧客名簿を1バイトも外部サーバーへ送信せず、ブラウザ内メモリだけで名寄せ・Excel（<code>.xlsx</code>）出力まで完結します。</li>
+        <li><strong>完全ブラウザ完結（CSP <code>connect-src 'self'</code>）</strong>：機密性の高い顧客名簿を1バイトも外部サーバーへ送信せず、ブラウザ内メモリだけで名寄せ・Excel（<code>.xlsx</code>）出力まで完結します（DevTools Network タブで処理中の送信 0 バイトを検証可能）。</li>
       </ol>
 
       <div class="guide-cta-box">

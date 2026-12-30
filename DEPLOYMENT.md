@@ -91,7 +91,7 @@ Run this **after** custom domain deployment (or on `pages.dev` before any real c
    - Confirm Monthly ($7) & Lifetime ($39) both attach Benefit `dd2e9603-904d-4f94-883a-4b09a3b7dc53` (Limit `3`).
    - Create a **100% off test discount code** (`Catalog -> Discounts`): random code (e.g. `CCLK-QA-8K4M9P2X`), **Max Redemptions: `1`**, **Expires in 24h**, **Duration: `Once`**, restricted to CellCloak.
 2. **Checkout**:
-   - Click the Lifetime ($39) buy button on CellCloak -> confirm Monthly/Lifetime toggle -> pick **Lifetime** -> apply 100% discount code -> verify total is **`$0.00`** -> complete checkout with `take.app.support+qa@gmail.com`.
+   - Click the Lifetime ($39) buy button on CellCloak -> confirm Monthly/Lifetime toggle -> pick **Lifetime** -> apply 100% discount code -> verify total is **`$0.00`** -> complete checkout with `<qa-test-email>`.
 3. **Browser A (Normal Window + DevTools Network/Console)**:
    - Run sample CSV conversion -> verify **0 outgoing network requests** & **0 CSP console errors**.
    - *(Optional negative check)* Enter a RedacTab or GuideClean key -> verify `403 WRONG_PRODUCT` and 0 slot burned.

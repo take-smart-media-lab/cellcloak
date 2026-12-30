@@ -122,8 +122,15 @@ describe('Security, Privacy & Legal Static Compliance', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'security-sheet.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'take-security-sheet.pdf')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'og-card.jpg')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'assets', 'suite-og.jpg')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', '404.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.html')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public', 'suite.js')));
+
+    // Regression guard: prevent undefined CONFIG.* ReferenceError in app.js (Config is PascalCase)
+    assert.equal(/\bCONFIG\./.test(app), false, 'app.js must use Config.*, never undefined CONFIG.*');
+    const secSheet = fs.readFileSync(path.join(ROOT, 'public', 'security-sheet.html'), 'utf8');
+    assert.ok(secSheet.includes('property="og:image"'), 'security-sheet.html must include OGP tags');
 
     // Verify suite.html semantic landmarks and 100% JA/EN i18n parity
     const suiteHtml = fs.readFileSync(path.join(ROOT, 'public', 'suite.html'), 'utf8');

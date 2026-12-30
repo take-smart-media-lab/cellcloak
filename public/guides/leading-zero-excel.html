@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ExcelでCSVを開くと先頭ゼロ（00101・郵便番号・JAN）が消える問題を確実に防ぐ — CellCloak</title>
+  <title>ExcelでCSVを開くと先頭ゼロ（00101・郵便番号・JAN）が消える問題を防ぐ — CellCloak</title>
   <meta name="description" content="社員番号00101・電話番号09012345678・16桁以上のJANコードや取引先IDがExcelで勝手に数値変換・指数表記（1.23E+15）される事故を、文字列ロック済みネイティブ.xlsx出力で防ぐ方法を解説します。">
   <link rel="canonical" href="https://cellcloak.takeappproject.com/guides/leading-zero-excel">
   <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="CellCloak">
-  <meta property="og:title" content="ExcelでCSVを開くと先頭ゼロが消える問題を確実に防ぐ — CellCloak">
+  <meta property="og:title" content="ExcelでCSVを開くと先頭ゼロが消える問題を防ぐ — CellCloak">
   <meta property="og:description" content="00101や16桁IDを文字列書式（@）でロックしたネイティブ.xlsxをブラウザ内だけで生成。">
   <meta property="og:url" content="https://cellcloak.takeappproject.com/guides/leading-zero-excel">
   <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1344">
+  <meta property="og:image:height" content="756">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Takeappproject">
   <meta name="twitter:creator" content="@Takeappproject">
-  <meta name="twitter:title" content="ExcelでCSVを開くと先頭ゼロが消える問題を確実に防ぐ — CellCloak">
+  <meta name="twitter:title" content="ExcelでCSVを開くと先頭ゼロが消える問題を防ぐ — CellCloak">
   <meta name="twitter:description" content="00101や16桁IDを文字列書式（@）でロックしたネイティブ.xlsxをブラウザ内だけで生成。">
   <meta name="twitter:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
@@ -78,7 +83,7 @@
 
       <section class="guide-hero">
         <div class="kicker">GUIDE 02 · ZERO-SAFE EXCEL</div>
-        <h1>ExcelでCSVの先頭ゼロ（00101・電話番号・JAN）が消える事故を確実に防ぐ</h1>
+        <h1>ExcelでCSVの先頭ゼロ（00101・電話番号・JAN）が消える事故を防ぐ</h1>
         <p class="guide-lead">社員番号「00101」が「101」になり、16桁の注文IDが「1.23E+15」に丸められて末尾が破壊される——日本の経理・EC実務で毎日起きるCSV破壊を、ブラウザ完結のネイティブ <code>.xlsx</code> 変換で根本から防ぎます。</p>
         <div class="cta-row">
           <a href="../index.html" class="btn btn-primary">CellCloak でサンプルを試す →</a>

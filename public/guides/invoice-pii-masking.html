@@ -7,12 +7,17 @@
   <meta name="description" content="請求書CSVや経理Excelに含まれるインボイス登録番号（T+13桁）・売上金額・郵便番号・住所・社名/〇〇様を、サーバー送信ゼロのままブラウザ内だけで一括自動マスキング＆可逆ダミー置換する方法を解説します。">
   <link rel="canonical" href="https://cellcloak.takeappproject.com/guides/invoice-pii-masking">
   <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="CellCloak">
   <meta property="og:title" content="インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキング — CellCloak">
   <meta property="og:description" content="経理・請求書データを外部送信せず、ブラウザ内でインボイスT番号・金額・社名・メールを一括自動検出＆可逆ダミー化。">
   <meta property="og:url" content="https://cellcloak.takeappproject.com/guides/invoice-pii-masking">
   <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1344">
+  <meta property="og:image:height" content="756">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Takeappproject">
   <meta name="twitter:creator" content="@Takeappproject">
   <meta name="twitter:title" content="インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキング — CellCloak">
   <meta name="twitter:description" content="経理・請求書データを外部送信せず、ブラウザ内でインボイスT番号・金額・社名・メールを一括自動検出＆可逆ダミー化。">
@@ -93,7 +98,7 @@
 
       <div class="guide-cta-box">
         <h2>公式サンプル請求書CSVで自動マスク＆1クリック復元を体験</h2>
-        <p>ファイルは1バイトも外部送信されません（CSP <code>connect-src 'self'</code> 強制）。</p>
+        <p>ファイルは1バイトも外部送信されません（第三者通信を CSP <code>connect-src 'self'</code> で遮断・DevTools で送信 0 バイト確認可能）。</p>
         <a href="../" class="guide-cta-btn">CellCloak を開いて無料で試す →</a>
       </div>
 

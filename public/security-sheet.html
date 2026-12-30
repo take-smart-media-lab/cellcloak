@@ -6,6 +6,22 @@
   <title>セキュリティ・運用仕様書（情シス・社内稟議提出用）— Take / CellCloak</title>
   <meta name="description" content="Takeローカル業務ツール群（CellCloak / RedacTab / GuideClean）の法人情シス・社内稟議提出用セキュリティ仕様書（A4・1枚PDF対応）。データ送信ゼロ・厳格CSP・最小権限・決済方式を明記。">
   <link rel="canonical" href="https://cellcloak.takeappproject.com/security-sheet">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="Take Local-First Studio">
+  <meta property="og:title" content="セキュリティ・運用仕様書（情シス・社内稟議提出用 A4 1枚PDF）— Take">
+  <meta property="og:description" content="CellCloak / RedacTab / GuideClean の社内稟議・情シス確認用セキュリティ仕様書。送信0バイト・CSP第三者遮断・最小権限・決済方式をA4 1枚に整理。">
+  <meta property="og:url" content="https://cellcloak.takeappproject.com/security-sheet">
+  <meta property="og:image" content="https://takeappproject.com/assets/suite-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Takeappproject">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <meta name="twitter:title" content="セキュリティ・運用仕様書（情シス・社内稟議提出用）— Take">
+  <meta name="twitter:description" content="データ外部送信0バイト・外部解析Cookieゼロ・最小権限設計をA4 1枚PDFに整理。">
+  <meta name="twitter:image" content="https://takeappproject.com/assets/suite-og.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./security-sheet.css">
 </head>
@@ -26,7 +42,7 @@
       </div>
       <div class="meta-box">
         <div>発行・運営：Take（個人事業）</div>
-        <div>更新日：2026年12月30日</div>
+        <div>更新日：2026年12月31日</div>
         <div>https://takeappproject.com/</div>
       </div>
     </header>
@@ -56,8 +72,8 @@
         <tr>
           <th>ネットワーク通信の制限</th>
           <td>
-            <strong>CellCloak</strong>：HTTPレスポンスヘッダにて <code>Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'</code>、<code>HSTS</code>、<code>X-Frame-Options: DENY</code> を強制。Chrome DevTools の Network タブで業務処理中の通信が 0 バイトであることを検証可能です。<br>
-            <strong>通信が発生する唯一の例外</strong>：Pro プラン利用者が自発的にライセンスキーを入力した場合に限り、ライセンス有効性検証のため同一オリジンプロキシ（<code>/api/license/*</code>）または <code>https://api.polar.sh/*</code> へライセンスキー文字列のみを HTTPS 送信します。
+            <strong>CellCloak</strong>：HTTPレスポンスヘッダにて <code>Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'</code>、<code>HSTS</code>、<code>X-Frame-Options: DENY</code> を強制し、第三者ホストへの直接通信をブラウザレベルで遮断。さらに Chrome DevTools の Network タブで業務処理中の同一オリジン含む通信が 0 バイトであることを検証可能です。<br>
+            <strong>通信が発生する唯一の例外</strong>：Pro プラン利用者がライセンスキーを入力・有効化・解除する際、および有効化済み Pro 端末で <strong>7日ごとに自動実行されるライセンス再検証</strong> に限り、同一オリジンプロキシ（<code>/api/license/*</code>）または <code>https://api.polar.sh/*</code> へライセンスキー・有効化IDのみを HTTPS 送信します（業務データは一切含みません）。
           </td>
         </tr>
         <tr>
@@ -67,8 +83,8 @@
         <tr>
           <th>Chrome 拡張の権限設計</th>
           <td>
-            <strong>RedacTab</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code> の最小権限（インストール時「全サイト読み取り」権限なし）。<br>
-            <strong>GuideClean</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code> / <code>sidePanel</code>＋任意権限 <code>optional_host_permissions</code>（サイドパネルからの連続記録時のみ明示同意で要求）。
+            <strong>RedacTab</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code>（＋Pro検証用の <code>https://api.polar.sh/*</code>）の最小権限（インストール時「全サイト読み取り」警告なし）。<br>
+            <strong>GuideClean</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code> / <code>sidePanel</code>（＋Pro検証用の <code>https://api.polar.sh/*</code>）＋任意権限 <code>optional_host_permissions</code>（サイドパネルからの連続記録時のみ明示同意で要求）。
           </td>
         </tr>
         <tr>
@@ -95,7 +111,7 @@
         </tr>
         <tr>
           <th>インフラ・セキュリティ防御</th>
-          <td>Cloudflare Pages（グローバルエッジ・TLS 1.3 / Full Strict）＋ Cloudflare WAF Rate Limiting（ライセンスAPI総当たり防御）。</td>
+          <td>Cloudflare Pages（グローバルエッジ・TLS 1.3 / Full Strict）＋ Cloudflare WAF Rate Limiting（ライセンスAPI総当たり防御）。※ページ配信・WAF防御に伴う標準のHTTPアクセス統計はCloudflareエッジ層のみで一時処理され、業務ファイル内容は一切通過しません。</td>
         </tr>
         <tr>
           <th>運営事業者・問い合わせ先</th>

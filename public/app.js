@@ -253,7 +253,7 @@
       const shareText = state.locale === 'en'
         ? 'Repair Shift-JIS/macOS CSVs, lock leading zeros, and cloak/restore spreadsheets for ChatGPT & Claude 100% locally in your browser — CellCloak by @Takeappproject'
         : 'CSV・Excelの文字化け修復・先頭ゼロ保持・生成AI向け可逆ダミー置換が100%ブラウザ完結（送信ゼロ）でできる CellCloak by @Takeappproject';
-      const siteUrl = `${(CONFIG.SITE_ORIGIN || 'https://cellcloak.takeappproject.com').replace(/\/+$/, '')}/`;
+      const siteUrl = `${((Config && Config.SITE_ORIGIN) || 'https://cellcloak.takeappproject.com').replace(/\/+$/, '')}/`;
       shareLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(siteUrl)}`;
     }
 
@@ -568,7 +568,7 @@
           '00101,株式会社山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,090-1234-5678,012-3456,東京都千代田区丸の内1-1-1,T1234567890123,"¥1,250,000",ハ\u3099ックアッフ\u309a完了・定期請求',
           '00101,(株)山田商事,田中太郎様,taro.tanaka@yamada-shoji.co.jp,０９０－１２３４－５６７８,012-3456,,T1234567890123,"¥1,250,000",重複登録テスト',
           '00102,合同会社サクラテック,佐藤花子様,hanako@sakuratech.jp,03-5555-0199,150-0002,大阪府大阪市北区梅田2-4-9,T9876543210987,"480,000円",テ\u3099ータ移行支援費',
-          '00103,㈱山田商事,鈴木一郎様,ichiro@yamada-shoji.co.jp,080-9876-5432,001-0001,北海道札幌市北区北6条西4丁目,T1234567890123,"¥320,000",APIキー sk-proj-abcd1234567890efghijkl 要削除',
+          '00103,㈱山田商事,鈴木一郎様,ichiro@yamada-shoji.co.jp,080-9876-5432,812-0012,福岡県福岡市博多区博多駅中央街1-1,T1234567890123,"¥320,000",APIキー sk-proj-abcd1234567890efghijkl 要削除',
           '',
           '00104,有限会社ミライ企画,高橋健太様,kenta@mirai-kikaku.co.jp,0120-123-456,460-0008,愛知県名古屋市中区栄3-5-1,T5555666677778,85万円,カ\u3099イト\u3099作成・先頭ゼロ社員番号テスト',
         ].join('\r\n');

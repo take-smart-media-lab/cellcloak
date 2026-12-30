@@ -173,6 +173,18 @@
         el.textContent = dict[key];
       }
     });
+
+    // Preserve active locale across takeappproject.com -> cellcloak.takeappproject.com
+    document.querySelectorAll('a[href^="https://cellcloak.takeappproject.com/"]').forEach((a) => {
+      try {
+        const u = new URL(a.href);
+        if (u.pathname === '/' || u.pathname === '') {
+          if (lang === 'en') u.searchParams.set('lang', 'en');
+          else u.searchParams.delete('lang');
+          a.href = u.toString();
+        }
+      } catch (_e) {}
+    });
   }
 
   function init() {

@@ -20,7 +20,7 @@ const HUB_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
 function parseValidOrigin(raw) {
@@ -37,9 +37,9 @@ function redirect301(location) {
   return new Response(null, {
     status: 301,
     headers: {
+      ...HUB_SECURITY_HEADERS,
       Location: location,
       'Cache-Control': 'public, max-age=3600',
-      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     },
   });
 }
@@ -99,8 +99,8 @@ export async function handleCanonicalRedirect(context) {
       return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${hubUrl.origin}/sitemap.xml\n`, {
         status: 200,
         headers: {
+          ...HUB_SECURITY_HEADERS,
           'Content-Type': 'text/plain; charset=utf-8',
-          'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
         },
       });
     }
@@ -110,7 +110,7 @@ export async function handleCanonicalRedirect(context) {
         `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
         `  <url>\n` +
         `    <loc>${hubUrl.origin}/</loc>\n` +
-        `    <lastmod>2026-12-29</lastmod>\n` +
+        `    <lastmod>2026-12-31</lastmod>\n` +
         `    <changefreq>monthly</changefreq>\n` +
         `    <priority>1.0</priority>\n` +
         `  </url>\n` +
@@ -118,8 +118,8 @@ export async function handleCanonicalRedirect(context) {
       return new Response(xml, {
         status: 200,
         headers: {
+          ...HUB_SECURITY_HEADERS,
           'Content-Type': 'application/xml; charset=utf-8',
-          'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
         },
       });
     }

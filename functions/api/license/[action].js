@@ -23,8 +23,12 @@ function buildHeaders(origin) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     Vary: 'Origin',
   };
   if (origin) {
@@ -190,6 +194,13 @@ export async function handleLicenseRequest(context, fetchImpl) {
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Accept',
         'Access-Control-Max-Age': '600',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'no-referrer',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
         Vary: 'Origin',
       },
     });
