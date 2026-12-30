@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CellCloak — 100% Local CSV/Excel Repair, Leading-Zero Lock &amp; Reversible AI PII Cloaking</title>
+  <meta name="description" content="Repair Shift-JIS / UTF-8 / macOS NFD CSV mojibake, prevent Excel leading-zero loss with native .xlsx export, deduplicate rows, and cloak/restore sensitive spreadsheets for ChatGPT &amp; Claude — 100% locally in your browser with zero server uploads.">
+  <link rel="canonical" href="https://cellcloak.takeappproject.com/en/">
+  <link rel="alternate" hreflang="ja" href="https://cellcloak.takeappproject.com/">
+  <link rel="alternate" hreflang="en" href="https://cellcloak.takeappproject.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://cellcloak.takeappproject.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="CellCloak — Fix Broken CSVs &amp; Cloak Sensitive Data for AI, 100% Locally">
+  <meta property="og:description" content="Zero cloud uploads, zero tracking cookies, strict CSP connect-src 'self'. Repair CSV encodings, lock Excel leading zeros, and consistently pseudonymize + 1-click restore spreadsheets for ChatGPT &amp; Claude.">
+  <meta property="og:url" content="https://cellcloak.takeappproject.com/en/">
+  <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Takeappproject">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <meta name="twitter:title" content="CellCloak — 100% Browser-Local CSV/Excel Repair &amp; Reversible AI Cloaking">
+  <meta name="twitter:description" content="Zero server uploads &amp; zero GA4 cookies. Fix Shift-JIS/NFD mojibake, protect Excel leading zeros in native .xlsx, and cloak/restore sensitive data for ChatGPT &amp; Claude.">
+  <meta name="twitter:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../guides/guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "CellCloak",
+        "url": "https://cellcloak.takeappproject.com/en/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "ja"],
+        "description": "100% browser-local CSV and Excel repair, leading-zero protection, fuzzy deduplication, and reversible pseudonymization for ChatGPT and Claude with zero server uploads.",
+        "offers": [
+          { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Pro Monthly", "price": "7", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Pro Lifetime", "price": "39", "priceCurrency": "USD" }
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "Take",
+          "url": "https://takeappproject.com/",
+          "sameAs": ["https://x.com/Takeappproject", "https://zenn.dev/takeappproject"]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does CellCloak upload my CSV or Excel files to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. All parsing, encoding repair, deduplication, PII pseudonymization, and native .xlsx export run 100% in browser memory. CellCloak enforces HTTP CSP connect-src 'self' and ships zero analytics cookies or external scripts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does reversible AI cloaking work for ChatGPT and Claude?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CellCloak consistently replaces identical company names, people, emails, tax IDs, and amounts with deterministic placeholders (such as Company_001 or Person_001) across rows and files, while saving a local-only mapping JSON on your device so you can restore the AI response to real values in 1 click."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a href="https://cellcloak.takeappproject.com/?lang=en" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak" width="24" height="24">
+        <span>CellCloak</span>
+      </a>
+      <a href="https://cellcloak.takeappproject.com/?lang=en" class="guide-cta-sm">Launch App Free →</a>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <a href="https://takeappproject.com/?lang=en">Take Studio</a> / <a href="https://cellcloak.takeappproject.com/">日本語</a> / <span>English</span>
+    </nav>
+
+    <article class="guide-article">
+      <span class="guide-badge">100% BROWSER-LOCAL · 0 BYTES UPLOADED · CSP connect-src 'self'</span>
+      <h1>Repair Broken CSVs, Lock Excel Leading Zeros &amp; Cloak Sensitive Data for AI — 100% Locally.</h1>
+      <p class="guide-lead">
+        Stop uploading confidential customer lists, payroll sheets, and invoices to random online converters.
+        <strong>CellCloak</strong> repairs broken encodings, preserves leading zeros in native <code>.xlsx</code>, deduplicates messy tables, and consistently pseudonymizes spreadsheets for ChatGPT &amp; Claude — then restores AI responses in 1 click. Zero servers, zero tracking cookies, zero login required for Free.
+      </p>
+
+      <div class="guide-cta-box">
+        <h2>Try CellCloak in 3 Seconds (No Sign-Up)</h2>
+        <p>Open the English workspace and click "Try Sample CSV" to verify zero outgoing network traffic in DevTools.</p>
+        <a href="https://cellcloak.takeappproject.com/?lang=en" class="guide-cta-btn">Open CellCloak (English UI) →</a>
+      </div>
+
+      <h2>1. Consistent Reversible Cloaking for ChatGPT, Claude &amp; Gemini</h2>
+      <p>
+        Redacting every client name to <code>[REDACTED]</code> ruins AI summaries because the model cannot tell which rows belong to the same account.
+        CellCloak replaces each unique entity with a consistent placeholder (<code>Company_001</code>, <code>Person_001</code>, <code>Email_001</code>) across multiple files while keeping the reversible lookup JSON strictly in your browser. Paste the AI's answer back into CellCloak to restore real names in 1 click.
+      </p>
+
+      <h2>2. Zero-Dependency Native Excel (.xlsx) Leading-Zero Protection</h2>
+      <p>
+        Opening CSVs in Excel silently destroys leading zeros (<code>00101</code> → <code>101</code>) and corrupts 16+ digit IDs into scientific notation (<code>1.23E+15</code>).
+        CellCloak generates native OOXML <code>.xlsx</code> workbooks directly in browser memory with explicit text format locks (<code>numFmtId="49"</code>) and CSV/Excel formula injection guards.
+      </p>
+
+      <h2>3. Auto-Repair Shift-JIS (CP932), UTF-8 BOM, EUC-JP &amp; macOS NFD Dakuten</h2>
+      <p>
+        Built specifically for cross-platform Windows/macOS and Japanese/English office workflows: auto-detects legacy encodings, repairs macOS NFD decomposed kana without altering CJK compatibility ideographs, and exports both UTF-8 BOM CSV and lossless CP932 CSV.
+      </p>
+
+      <h2>4. Transparent Pricing (No Account Needed for Free)</h2>
+      <ul>
+        <li><strong>Free ($0 forever)</strong>: 1 file up to 300 rows, auto encoding/NFD repair, basic PII masking (emails, phones, Luhn credit cards, API keys), UTF-8 BOM CSV &amp; AI Markdown copy, plus full interactive sample previews.</li>
+        <li><strong>Pro ($7/month or $39 Lifetime · up to 3 devices)</strong>: Unlimited rows &amp; multi-file batching, Business &amp; Japan PII pack (amounts, tax/invoice IDs, addresses, company/client names), consistent reversible AI cloaking &amp; 1-click restore, leading-zero locked native <code>.xlsx</code> &amp; CP932 export, fuzzy deduplication, and custom recipes.</li>
+      </ul>
+
+      <h2>5. Verifiable Privacy Architecture for Security Reviews</h2>
+      <ul>
+        <li><strong>Strict CSP</strong>: <code>connect-src 'self'</code> and <code>script-src 'self'</code> enforced at the HTTP header level.</li>
+        <li><strong>Zero Trackers</strong>: No Google Analytics, no ad pixels, no third-party CDNs, zero cookies.</li>
+        <li><strong>IT Security Review Sheet</strong>: <a href="../security-sheet">View &amp; Download 1-Page Security Specification (PDF)</a>.</li>
+      </ul>
+
+      <div class="guide-cta-box">
+        <h2>Ready to Clean or Cloak Your Spreadsheet Safely?</h2>
+        <p>Runs 100% inside Chrome, Edge, Safari, or Firefox — your files never leave your computer.</p>
+        <a href="https://cellcloak.takeappproject.com/?lang=en" class="guide-cta-btn">Launch CellCloak Free →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="guide-footer">
+    <a href="https://cellcloak.takeappproject.com/">日本語版トップ</a>
+    <a href="https://takeappproject.com/?lang=en">Take 3 Local Tools</a>
+    <a href="../security-sheet">Security Spec (PDF)</a>
+    <a href="../legal/privacy">Privacy Policy</a>
+    <a href="../legal/terms">Terms of Service</a>
+    <a href="https://x.com/Takeappproject" target="_blank" rel="noopener noreferrer">X (@Takeappproject)</a>
+  </footer>
+</body>
+</html>

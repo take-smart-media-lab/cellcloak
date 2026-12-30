@@ -19,10 +19,14 @@
   - Click-to-capture step guides & native `.xlsx` test evidence with built-in PII auto-blur and zero cloud uploads.
 
 ## Guides & Policies
+- English Landing Page: https://cellcloak.takeappproject.com/en/
+- IT Security Review Sheet (1-Page PDF): https://cellcloak.takeappproject.com/security-sheet
 - Shift-JIS / UTF-8 Mojibake Repair Guide: https://cellcloak.takeappproject.com/guides/shift-jis-mojibake
 - Excel Leading-Zero Protection Guide: https://cellcloak.takeappproject.com/guides/leading-zero-excel
 - macOS NFD Dakuten Repair Guide: https://cellcloak.takeappproject.com/guides/mac-dakuten-nfd
 - ChatGPT / Claude CSV Masking & Reversible Restore Guide: https://cellcloak.takeappproject.com/guides/chatgpt-csv-masking
+- Japanese Fuzzy CSV Deduplication (Nayose) Guide: https://cellcloak.takeappproject.com/guides/csv-nayose-dedup
+- Invoice T-Number & Amount Bulk Masking Guide: https://cellcloak.takeappproject.com/guides/invoice-pii-masking
 - Privacy Policy: https://cellcloak.takeappproject.com/legal/privacy
 - Terms of Service: https://cellcloak.takeappproject.com/legal/terms
 - Japan Specified Commercial Transactions Act Disclosure: https://cellcloak.takeappproject.com/legal/tokushoho

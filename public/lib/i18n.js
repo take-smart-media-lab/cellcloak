@@ -232,6 +232,7 @@
       footerTerms: '利用規約',
       footerTokushoho: '特定商取引法に基づく表記',
       footerSuite: 'Takeのツール一覧',
+      footerSecuritySheet: '情シス向けセキュリティ仕様書',
       footerX: '開発者 X (@Takeappproject)',
       footerSupport: 'サポート',
       guidesHeading: '課題別の使い方ガイド（100%ローカル処理）',
@@ -239,6 +240,8 @@
       guideLink2: 'Excel の先頭ゼロ落ち防止 →',
       guideLink3: 'Mac 濁点分離（NFD→NFC）修復 →',
       guideLink4: 'ChatGPT 投入前のCSV匿名化＆復元 →',
+      guideLink5: 'CSV 名寄せ・重複削除（法人格ゆれ） →',
+      guideLink6: 'インボイスT番号・金額の一括マスク →',
     },
     en: {
       pageTitle: 'CellCloak — 100% Browser-Only CSV/Excel Mojibake Repair, Nayose & Reversible AI Cloak',
@@ -466,6 +469,7 @@
       footerTerms: 'Terms of Service',
       footerTokushoho: 'Commercial Transactions Act (JP)',
       footerSuite: 'All Tools by Take',
+      footerSecuritySheet: 'IT Security Spec (PDF)',
       footerX: 'Maker on X (@Takeappproject)',
       footerSupport: 'Support',
       guidesHeading: 'Task-Specific Local Guides (JP)',
@@ -473,6 +477,8 @@
       guideLink2: 'Prevent Excel Leading-Zero Drop →',
       guideLink3: 'Repair macOS NFD Dakuten →',
       guideLink4: 'Cloak & Restore CSVs for ChatGPT →',
+      guideLink5: 'Fuzzy CSV Deduplication (Nayose) →',
+      guideLink6: 'Bulk Mask Invoice T-IDs & Prices →',
     },
   };
 

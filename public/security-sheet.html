@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>セキュリティ・運用仕様書（情シス・社内稟議提出用）— Take / CellCloak</title>
+  <meta name="description" content="Takeローカル業務ツール群（CellCloak / RedacTab / GuideClean）の法人情シス・社内稟議提出用セキュリティ仕様書（A4・1枚PDF対応）。データ送信ゼロ・厳格CSP・最小権限・決済方式を明記。">
+  <link rel="canonical" href="https://cellcloak.takeappproject.com/security-sheet">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./security-sheet.css">
+</head>
+<body>
+  <div class="toolbar">
+    <a href="./" class="btn-back">&larr; CellCloak へ戻る</a>
+    <div>
+      <a href="./assets/take-security-sheet.pdf" download="take-security-sheet.pdf" class="btn-pdf">A4 PDF をダウンロード</a>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <header class="sheet-head">
+      <div>
+        <div class="kicker">IT Security &amp; Procurement Review Sheet (A4 / 1 Page)</div>
+        <h1>セキュリティ・運用仕様書（社内稟議・情シス確認用）</h1>
+        <p class="sub">対象製品：Take ローカル業務ツール群（CellCloak / RedacTab / GuideClean）</p>
+      </div>
+      <div class="meta-box">
+        <div>発行・運営：Take（個人事業）</div>
+        <div>更新日：2026年12月30日</div>
+        <div>https://takeappproject.com/</div>
+      </div>
+    </header>
+
+    <section class="summary-bar">
+      <div class="summary-item">
+        <strong>データ外部送信：0 バイト</strong>
+        <span>CSV・Excel・スクショ・対応表JSONは端末ブラウザ内メモリのみで処理</span>
+      </div>
+      <div class="summary-item">
+        <strong>外部解析・広告Cookie：ゼロ</strong>
+        <span>GA4・広告タグ・外部CDNスクリプト・サードパーティCookie一切不使用</span>
+      </div>
+      <div class="summary-item">
+        <strong>技術的遮断証明（CSP）</strong>
+        <span><code>connect-src 'self'</code> / <code>script-src 'self'</code> をHTTPヘッダで強制</span>
+      </div>
+    </section>
+
+    <h2>1. アーキテクチャおよびデータ保護仕様</h2>
+    <table>
+      <tbody>
+        <tr>
+          <th>データ処理場所</th>
+          <td>100% クライアント側ブラウザ（JavaScript メモリ／IndexedDB／localStorage）。業務ファイル・画面内容・復元対応表を保存するバックエンドサーバーおよびデータベースは存在しません。</td>
+        </tr>
+        <tr>
+          <th>ネットワーク通信の制限</th>
+          <td>
+            <strong>CellCloak</strong>：HTTPレスポンスヘッダにて <code>Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'</code>、<code>HSTS</code>、<code>X-Frame-Options: DENY</code> を強制。Chrome DevTools の Network タブで業務処理中の通信が 0 バイトであることを検証可能です。<br>
+            <strong>通信が発生する唯一の例外</strong>：Pro プラン利用者が自発的にライセンスキーを入力した場合に限り、ライセンス有効性検証のため同一オリジンプロキシ（<code>/api/license/*</code>）または <code>https://api.polar.sh/*</code> へライセンスキー文字列のみを HTTPS 送信します。
+          </td>
+        </tr>
+        <tr>
+          <th>依存ライブラリ・サプライチェーン</th>
+          <td>npm ランタイム外部パッケージ依存ゼロ（Vanilla JS 完結）。Shift-JIS (CP932) エンコーダ、ネイティブ <code>.xlsx</code> (OOXML) ビルダー、PII 検出器をすべて自前同梱し、外部 CDN を一切読み込みません。</td>
+        </tr>
+        <tr>
+          <th>Chrome 拡張の権限設計</th>
+          <td>
+            <strong>RedacTab</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code> の最小権限（インストール時「全サイト読み取り」権限なし）。<br>
+            <strong>GuideClean</strong>：<code>activeTab</code> / <code>scripting</code> / <code>storage</code> / <code>sidePanel</code>＋任意権限 <code>optional_host_permissions</code>（サイドパネルからの連続記録時のみ明示同意で要求）。
+          </td>
+        </tr>
+        <tr>
+          <th>生成AI（ChatGPT等）連携時の安全設計</th>
+          <td>CellCloak は社名・人名・金額・インボイスT番号等をブラウザ内で一貫ダミーID（<code>会社_001</code> 等）へ置換します。対応表 JSON はローカル保存のみであり、AI 回答を貼り付けることで1クリックで実データへ可逆復元できます。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. 料金・決済・法務・サポート情報</h2>
+    <table>
+      <tbody>
+        <tr>
+          <th>提供プラン（Free / Pro）</th>
+          <td>
+            <strong>CellCloak</strong>：Free $0（登録不要・300行）／ Pro 月額 $7 または 買い切り $39（最大3端末）<br>
+            <strong>GuideClean</strong>：Free $0（5ステップ・.xlsx試用可）／ Pro 月額 $7 または 買い切り $39（最大3端末）<br>
+            <strong>RedacTab</strong>：Free $0（基本4種・ぼかし/黒塗り）／ Pro 月額 $5 または 買い切り $29（最大3端末）
+          </td>
+        </tr>
+        <tr>
+          <th>決済代行・適格請求書（インボイス）</th>
+          <td>決済・領収書発行・税務処理は海外 Merchant of Record である <strong>Polar Software, Inc.</strong> が担当します。日本の適格請求書発行事業者登録番号（インボイスT番号）の発行には非対応です（Polar 発行の英語領収書/Receipt のみ提供）。</td>
+        </tr>
+        <tr>
+          <th>インフラ・セキュリティ防御</th>
+          <td>Cloudflare Pages（グローバルエッジ・TLS 1.3 / Full Strict）＋ Cloudflare WAF Rate Limiting（ライセンスAPI総当たり防御）。</td>
+        </tr>
+        <tr>
+          <th>運営事業者・問い合わせ先</th>
+          <td>屋号：Take ／ サポート：<code>take.app.support@gmail.com</code> ／ プライバシーポリシー・利用規約・特商法表記：<code>https://cellcloak.takeappproject.com/legal/privacy</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="foot-note">
+      <span>※ 本書は社内のセキュリティチェック・導入稟議の添付資料として自由にご利用いただけます。</span>
+      <span>Take Local-First Software Studio — https://takeappproject.com/</span>
+    </footer>
+  </main>
+</body>
+</html>

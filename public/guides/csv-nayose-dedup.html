@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱・全角半角ゆれ統一）— CellCloak</title>
+  <meta name="description" content="「株式会社山田商事」「(株)山田商事」「㈱ヤマダ商事」や全角・半角スペース・ハイフン違いで別レコード扱いになる顧客名簿・取引先CSVを、外部サーバー送信ゼロのままブラウザ内だけであいまい名寄せ・重複統合する方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.takeappproject.com/guides/csv-nayose-dedup">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱統一）— CellCloak">
+  <meta property="og:description" content="顧客リストを外部へアップロードせず、ブラウザ内で法人格ゆれ・全角半角・空白違いを自動名寄せ＆空欄補完統合。">
+  <meta property="og:url" content="https://cellcloak.takeappproject.com/guides/csv-nayose-dedup">
+  <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <meta name="twitter:title" content="CSV 名寄せ・重複削除をブラウザだけで完結（株式会社/(株)/㈱統一）— CellCloak">
+  <meta name="twitter:description" content="顧客リストを外部へアップロードせず、ブラウザ内で法人格ゆれ・全角半角・空白違いを自動名寄せ＆空欄補完統合。">
+  <meta name="twitter:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "CellCloak", "item": "https://cellcloak.takeappproject.com/" },
+      { "@type": "ListItem", "position": 2, "name": "CSV 名寄せ・重複削除ガイド", "item": "https://cellcloak.takeappproject.com/guides/csv-nayose-dedup" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Excelの「重複の削除」では名寄せできないのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Excel標準の「重複の削除」は完全一致のみを対象とするため、「株式会社山田商事」と「(株)山田商事」「㈱山田商事」、全角・半角スペースやハイフン違いをすべて別レコードと誤判定してしまいます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "重複行を削除するだけでなく、片方の行にしかない電話番号やメールを残せますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。CellCloakのあいまい名寄せは「空欄補完マージ（先に残す行の空欄を重複行の値で自動補完）」「重複行の単純削除」「削除せず重複マーク列を付与」の3モードを選べます。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a href="../" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak" width="24" height="24">
+        <span>CellCloak</span>
+      </a>
+      <a href="../" class="guide-cta-sm">今すぐ無料で開く →</a>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <a href="../">CellCloak トップ</a> / <span>CSV 名寄せ・重複削除ガイド</span>
+    </nav>
+
+    <article class="guide-article">
+      <span class="guide-badge">100% ブラウザ処理 · 顧客名簿の外部送信ゼロ</span>
+      <h1>CSV 名寄せ・重複削除をブラウザだけで完結（株式会社・(株)・㈱・全角半角ゆれ統一）</h1>
+      <p class="guide-lead">
+        CRM・名刺管理・展示会リスト・会計ソフトから書き出した CSV を合体させると、<strong>「株式会社山田商事」「(株)山田商事」「㈱ 山田商事」</strong> のような表記ゆれで大量の重複が残ります。Excel 標準の「重複の削除」では完全一致しか消せず、クラウド名寄せサービスは顧客名簿のアップロード規定に引っかかりがちです。
+      </p>
+
+      <h2>Excel の「重複の削除」が実務で効かない4つの原因</h2>
+      <ul>
+        <li><strong>法人格の表記ゆれ</strong>：<code>株式会社</code> / <code>(株)</code> / <code>（株）</code> / <code>㈱</code> / <code>合同会社</code> / <code>医療法人社団</code> などが混在する</li>
+        <li><strong>全角・半角とスペースの違い</strong>：<code>ＡＢＣ商事</code> と <code>ABC商事</code>、全角空白の有無で別扱いになる</li>
+        <li><strong>ハイフン・長音記号の混在</strong>：電話番号や住所の <code>-</code> / <code>ー</code> / <code>−</code> / <code>―</code> がバラバラ</li>
+        <li><strong>情報欠損リスク</strong>：単純削除すると、2行目にだけ入っていたメールアドレスや担当者名が消えてしまう</li>
+      </ul>
+
+      <h2>CellCloak の「送信ゼロ・あいまい名寄せ」でできること</h2>
+      <ol>
+        <li><strong>日本実務の表記ゆれを自動正規化して一致判定</strong>：法人格（株式会社・合同会社・一般社団法人・医療法人等）・全角半角・空白・カナ長音記号を内部キーで正規化し、表記違いの同一顧客を確実に検出します。</li>
+        <li><strong>3つの統合モード</strong>：
+          <ul>
+            <li><strong>空欄補完して統合（おすすめ）</strong>：残す行の空欄セルに、重複行の電話番号や住所を自動で補完してから統合</li>
+            <li><strong>重複行を削除</strong>：先頭行だけを残してクリーン化</li>
+            <li><strong>削除せず重複フラグ列を追加</strong>：目視確認用チェックリストとして出力</li>
+          </ul>
+        </li>
+        <li><strong>完全ブラウザ完結（CSP <code>connect-src 'self'</code>）</strong>：機密性の高い顧客名簿を1バイトも外部サーバーへ送信せず、ブラウザ内メモリだけで名寄せ・Excel（<code>.xlsx</code>）出力まで完結します。</li>
+      </ol>
+
+      <div class="guide-cta-box">
+        <h2>まずはサンプル名簿で「あいまい名寄せ」を3秒体験</h2>
+        <p>ログイン不要・無料のまま、STEP 1 の「03 名寄せ」カードから「サンプルで体験」を押すだけで重複統合の動きを確認できます。</p>
+        <a href="../" class="guide-cta-btn">CellCloak を開いて体験する →</a>
+      </div>
+
+      <h2>関連ガイド</h2>
+      <ul>
+        <li><a href="./shift-jis-mojibake">CSV 文字化け（Shift-JIS / UTF-8 / EUC-JP）修復ガイド</a></li>
+        <li><a href="./leading-zero-excel">Excel の先頭ゼロ落ち防止（文字列ロック .xlsx）ガイド</a></li>
+        <li><a href="./invoice-pii-masking">インボイスT番号・金額・顧客名の一括マスキングガイド</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="guide-footer">
+    <a href="../">CellCloak トップ</a>
+    <a href="https://takeappproject.com/">Takeの3製品一覧</a>
+    <a href="../security-sheet">情シス向けセキュリティ仕様書</a>
+    <a href="../legal/privacy">プライバシーポリシー</a>
+    <a href="../legal/terms">利用規約</a>
+    <a href="../legal/tokushoho">特商法表記</a>
+  </footer>
+</body>
+</html>

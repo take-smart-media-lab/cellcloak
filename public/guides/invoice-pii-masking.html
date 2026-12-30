@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキング — CellCloak</title>
+  <meta name="description" content="請求書CSVや経理Excelに含まれるインボイス登録番号（T+13桁）・売上金額・郵便番号・住所・社名/〇〇様を、サーバー送信ゼロのままブラウザ内だけで一括自動マスキング＆可逆ダミー置換する方法を解説します。">
+  <link rel="canonical" href="https://cellcloak.takeappproject.com/guides/invoice-pii-masking">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CellCloak">
+  <meta property="og:title" content="インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキング — CellCloak">
+  <meta property="og:description" content="経理・請求書データを外部送信せず、ブラウザ内でインボイスT番号・金額・社名・メールを一括自動検出＆可逆ダミー化。">
+  <meta property="og:url" content="https://cellcloak.takeappproject.com/guides/invoice-pii-masking">
+  <meta property="og:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Takeappproject">
+  <meta name="twitter:title" content="インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキング — CellCloak">
+  <meta name="twitter:description" content="経理・請求書データを外部送信せず、ブラウザ内でインボイスT番号・金額・社名・メールを一括自動検出＆可逆ダミー化。">
+  <meta name="twitter:image" content="https://cellcloak.takeappproject.com/assets/og-card.jpg">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "CellCloak", "item": "https://cellcloak.takeappproject.com/" },
+      { "@type": "ListItem", "position": 2, "name": "インボイスT番号・金額マスキングガイド", "item": "https://cellcloak.takeappproject.com/guides/invoice-pii-masking" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "海外製の個人情報マスキングツールでは日本の請求書データが漏れるのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "海外ツールは米国のSSNや英語氏名しか想定していないため、日本の適格請求書発行事業者登録番号（T+13桁）、全角数字の円表記（１，２５０，０００円）、踊り字を含む住所・氏名（代々木・佐々木様）や日本法人格を見逃します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "インボイス番号（T+13桁）がクレジットカード番号と誤判定されることはありますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。CellCloakではLuhnチェック付きクレジットカード検出から T/t+13桁のインボイス番号を明示的に除外しているため、誤爆なく正確にカテゴリ分けされます。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a href="../" class="guide-brand">
+        <img src="../assets/favicon.svg" alt="CellCloak" width="24" height="24">
+        <span>CellCloak</span>
+      </a>
+      <a href="../" class="guide-cta-sm">今すぐ無料で開く →</a>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <a href="../">CellCloak トップ</a> / <span>インボイスT番号・金額マスキングガイド</span>
+    </nav>
+
+    <article class="guide-article">
+      <span class="guide-badge">日本実務 PII 特化 · 100% オンデバイス処理</span>
+      <h1>インボイス番号（T+13桁）・金額・顧客名をCSV/Excelから一括自動マスキングする方法</h1>
+      <p class="guide-lead">
+        テストデータの作成、外注先・コンサルへのデータ共有、あるいは ChatGPT・Claude での異常値チェックの前に、請求書 CSV や取引先 Excel から<strong>インボイス登録番号（<code>T1234567890123</code>）・金額・社名・担当者名・住所</strong>を安全に消したい場面は毎日のように発生します。
+      </p>
+
+      <h2>日本実務データ特有の「見落としポイント」</h2>
+      <ul>
+        <li><strong>インボイス登録番号（T+13桁）</strong>：大文字 <code>T</code> だけでなく小文字 <code>t</code> 混入もあり、13桁数字が偶然クレカ番号（Luhn）と誤判定されやすい</li>
+        <li><strong>全角数字・カンマなし金額</strong>：<code>１，２５０，０００</code> や <code>1250000円</code> のような表記ゆれ</li>
+        <li><strong>踊り字（々・ヶ・ヵ）を含む人名・地名</strong>：<code>佐々木 太郎様</code> や <code>東京都渋谷区代々木</code> が素通りしやすい</li>
+        <li><strong>多様な日本法人格</strong>：<code>株式会社</code> だけでなく <code>医療法人社団</code>・<code>学校法人</code>・<code>一般財団法人</code>・<code>社会福祉法人</code> など</li>
+      </ul>
+
+      <h2>CellCloak の自動マスキング＆一貫ダミー置換</h2>
+      <ul>
+        <li><strong>Free プラン（ログイン不要・300行まで）</strong>：メールアドレス・電話番号（ハイフンなし固定電話・0800対応）・クレジットカード番号（Luhn検証）・APIキー/トークンを自動マスク</li>
+        <li><strong>Pro プラン（行数無制限）</strong>：上記に加え、<strong>インボイス番号（T+13桁）・金額（¥/円/$）・郵便番号/住所・社名/〇〇様・列名ヒント（全角数字対応）・カスタムNGワード</strong>を一括検出し、同じ取引先は同じダミーID（<code>会社_001</code> 等）へ一貫置換。手元のローカル対応表 JSON から1クリックで元の社名へ可逆復元も可能</li>
+      </ul>
+
+      <div class="guide-cta-box">
+        <h2>公式サンプル請求書CSVで自動マスク＆1クリック復元を体験</h2>
+        <p>ファイルは1バイトも外部送信されません（CSP <code>connect-src 'self'</code> 強制）。</p>
+        <a href="../" class="guide-cta-btn">CellCloak を開いて無料で試す →</a>
+      </div>
+
+      <h2>関連ガイド</h2>
+      <ul>
+        <li><a href="./chatgpt-csv-masking">ChatGPT・Claude 投入前のCSVダミー置換＆可逆復元ガイド</a></li>
+        <li><a href="./csv-nayose-dedup">CSV 名寄せ・重複削除（株式会社/(株)/㈱統一）ガイド</a></li>
+        <li><a href="./leading-zero-excel">Excel 先頭ゼロ落ち防止（.xlsx 文字列ロック）ガイド</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="guide-footer">
+    <a href="../">CellCloak トップ</a>
+    <a href="https://takeappproject.com/">Takeの3製品一覧</a>
+    <a href="../security-sheet">情シス向けセキュリティ仕様書</a>
+    <a href="../legal/privacy">プライバシーポリシー</a>
+    <a href="../legal/terms">利用規約</a>
+    <a href="../legal/tokushoho">特商法表記</a>
+  </footer>
+</body>
+</html>
